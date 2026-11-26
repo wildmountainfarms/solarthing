@@ -3,6 +3,7 @@ plugins {
 
 	alias(libs.plugins.spring.boot)
 	alias(libs.plugins.spring.dependency.management)
+	alias(libs.plugins.gradle.docker.compose)
 	`java-library`
 }
 
@@ -108,4 +109,15 @@ tasks.register<JavaExec>("generateSchema") {
 	mainClass.set("me.retrodaredevil.solarthing.rest.graphql.OutputSchemaMain")
 	// workingDir is implicitly /graphql
 	args("../web/schema.graphqls")
+}
+
+dockerCompose {
+
+	// default compose*** Gradle tasks will not work when no compose files are found - this is intentional
+	useComposeFiles = listOf()
+
+	createNested("local").apply {
+		useComposeFiles = listOf("dev/compose/docker-compose.yml")
+		setProjectName("solarthing-dev-local")
+	}
 }

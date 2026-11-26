@@ -1,3 +1,6 @@
+# This environment has values that should not be committed to source control
+environments/Lavender Wild Mountain Farms.yml
+
 # Secrets
 .env*
 

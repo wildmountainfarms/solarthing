@@ -1,0 +1,43 @@
+# https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources
+apiVersion: 1
+
+#deleteDatasources:
+#  - name: 'SolarThing GraphQL'
+#    orgId: 1
+
+prune: true
+
+datasources:
+  - name: 'SolarThing GraphQL Anonymous'
+    type: 'retrodaredevil-wildgraphql-datasource'
+    uid: '9d9676f6-c403-43dc-acdc-05cc8e36428f'  # A consistent ID allows this to be referenced in the provisioned dashboard
+    url: 'http://host.docker.internal:8080/graphql'
+    access: proxy
+    isDefault: false
+    orgId: 1
+    version: 1
+    editable: true
+
+  - name: 'SolarThing GraphQL OAuth'
+    type: 'retrodaredevil-wildgraphql-datasource'
+    uid: '9f3d1992-fa96-416b-8b2f-bf6e0ec8c754'  # A consistent ID allows this to be referenced in the provisioned dashboard
+    url: 'http://host.docker.internal:8080/graphql'
+    access: proxy
+    isDefault: false
+    orgId: 1
+    version: 1
+    editable: true
+    jsonData:
+      oauthPassThru: true
+
+  - name: 'SolarThing GraphQL API Key'
+    type: 'retrodaredevil-wildgraphql-datasource'
+    uid: 'e3309d78-35a4-4bc8-addd-e31a249bf60e'  # A consistent ID allows this to be referenced in the provisioned dashboard
+    url: 'http://host.docker.internal:8080/graphql'
+    access: proxy
+    isDefault: false
+    orgId: 1
+    version: 1
+    editable: true
+    secureJsonData:
+      httpX-API-Key: '9OqduqUd10kGMwxOqU0eCqgZmaJdyoKF'

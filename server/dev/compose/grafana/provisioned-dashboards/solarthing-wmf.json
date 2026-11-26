@@ -1,0 +1,4743 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "d7152e74-753c-499b-b397-3b6fae1e6675",
+    "namespace": "default",
+    "uid": "f33eacc3-1f62-49a8-9ada-e3c47ae52d5c",
+    "resourceVersion": "1795662061563013",
+    "generation": 1,
+    "creationTimestamp": "2026-11-26T03:01:01Z",
+    "labels": {
+      "grafana.app/deprecatedInternalID": "87853777707008"
+    },
+    "annotations": {
+      "grafana.app/createdBy": "user:eg5fch6ss00sgb",
+      "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
+      "grafana.app/updatedBy": "user:eg5fch6ss00sgb"
+    }
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true,
+          "legacyOptions": {
+            "type": "dashboard"
+          }
+        }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "retrodaredevil-wildgraphql-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "parsingOptions": [
+                {
+                  "dataPath": "queryEventIdentifier.fxACModeChange",
+                  "timeFields": [
+                    {
+                      "timePath": "dateMillis"
+                    }
+                  ]
+                }
+              ],
+              "queryText": "query ($from: Long!, $to: Long!) {\n  queryEventIdentifier(from:$from, to:$to, fragmentId: 1, identifier: \"OutbackIdentifier(address=1)\") {\n    fxACModeChange {\n      dateMillis\n      packet {\n        acModeName\n      }\n    }\n  }\n}\n",
+              "refId": "Anno"
+            }
+          },
+          "enable": true,
+          "hide": false,
+          "iconColor": "dark-orange",
+          "name": "AC Mode Change Annotation",
+          "mappings": {
+            "text": {
+              "source": "field",
+              "value": "packet.acModeName"
+            },
+            "time": {
+              "source": "field",
+              "value": "dateMillis"
+            }
+          }
+        }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "retrodaredevil-wildgraphql-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "parsingOptions": [
+                {
+                  "dataPath": "queryEvent.mateCommand",
+                  "timeFields": [
+                    {
+                      "timePath": "dateMillis"
+                    }
+                  ]
+                }
+              ],
+              "queryText": "query ($from: Long!, $to: Long!) {\n  queryEvent(from:$from, to:$to) {\n    mateCommand {\n      dateMillis\n      fragmentDeviceInfo {\n        deviceName\n      }\n      packet {\n        commandName\n      }\n    }\n  }\n}\n",
+              "refId": "Anno"
+            }
+          },
+          "enable": true,
+          "hide": false,
+          "iconColor": "red",
+          "name": "Command Annotations",
+          "mappings": {
+            "text": {
+              "source": "field",
+              "value": "packet.commandName"
+            },
+            "time": {
+              "source": "field",
+              "value": "dateMillis"
+            },
+            "title": {
+              "source": "field",
+              "value": "fragmentDeviceInfo.deviceName"
+            }
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1,
+          "title": "Battery Voltage",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatusLast.batteryVoltageAverage",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  queryStatusLast(sourceId: $sourceId, to: $to) {\n    batteryVoltageAverage {\n      dateMillis\n      data\n    }\n  }\n}\n",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "partitionByValues",
+                  "spec": {
+                    "options": {
+                      "fields": [
+                        "packet.identifier.representation",
+                        "fragmentId",
+                        "packet.identityInfo.displayName"
+                      ],
+                      "naming": {
+                        "asLabels": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "gauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true,
+                "sizing": "auto"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "volt",
+                  "decimals": 1,
+                  "min": 21.5,
+                  "max": 30.4,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "dark-red"
+                      },
+                      {
+                        "value": 22,
+                        "color": "#EF843C"
+                      },
+                      {
+                        "value": 23,
+                        "color": "light-yellow"
+                      },
+                      {
+                        "value": 23.8,
+                        "color": "super-light-green"
+                      },
+                      {
+                        "value": 26,
+                        "color": "green"
+                      },
+                      {
+                        "value": 29,
+                        "color": "semi-dark-blue"
+                      },
+                      {
+                        "value": 30,
+                        "color": "#6ED0E0"
+                      },
+                      {
+                        "value": 30.2,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "Magical Battery Voltage *",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.data",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryBatteryEstimate(to: $to, duration: \"PT24H\", sourceId: $sourceId) {\n    data: queryEstimate(ratio: 0.3333) {\n      dateMillis\n      data\n      identifiable {\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "gauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "mean"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true,
+                "sizing": "auto"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "volt",
+                  "decimals": 1,
+                  "min": 21.5,
+                  "max": 30.4,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "dark-red"
+                      },
+                      {
+                        "value": 22,
+                        "color": "#EF843C"
+                      },
+                      {
+                        "value": 23,
+                        "color": "light-yellow"
+                      },
+                      {
+                        "value": 23.8,
+                        "color": "super-light-green"
+                      },
+                      {
+                        "value": 26,
+                        "color": "green"
+                      },
+                      {
+                        "value": 29,
+                        "color": "semi-dark-blue"
+                      },
+                      {
+                        "value": 30,
+                        "color": "#6ED0E0"
+                      },
+                      {
+                        "value": 30.2,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "PV Wattage",
+          "description": "The wattage as measured to the input of the charge controllers\n\nTODO: Add solcast forcast",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "BatteryVoltage",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.solar",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "queryStatus.flatData",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Total"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query BatteryVoltage($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    solar {\n      dateMillis\n      fragmentIdString\n      packet {\n        pvWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n    flatData {\n      dateMillis\n      data {\n        chargeController {\n          pvWattage\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Power Usage (Stacked)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.fxStatus",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    fxStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        powerUsageWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "Load on Battery (Stacked)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.fxStatus",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    fxStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        inverterWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "Daily kWh",
+          "description": "A graph of the energy produced by the solar panels. These values reset at the end of the day.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "dailyKWHQuery",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.data",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "identifiable.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "identifiable.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "data.sum",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Total"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query dailyKWHQuery($sourceId: String!, $from: Long!, $to: Long!) {\n  data: queryFullDay(from: $from, to: $to, sourceId: $sourceId) {\n    data: dailyKWH {\n      dateMillis\n      data\n      fragmentIdString\n      identifiable {\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n    sum:dailyKWHSum {\n      dateMillis\n      data\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "kWh",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-15": {
+        "kind": "Panel",
+        "spec": {
+          "id": 15,
+          "title": "Generator Charging (Stacked)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "GeneratorChargingQuery",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.fxStatus",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query GeneratorChargingQuery($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    fxStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        chargerWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-16": {
+        "kind": "Panel",
+        "spec": {
+          "id": 16,
+          "title": "Generator Buying (Stacked)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "GeneratorBuyingQuery",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.fxStatus",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query GeneratorBuyingQuery($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    fxStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        buyWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-17": {
+        "kind": "Panel",
+        "spec": {
+          "id": 17,
+          "title": "Temperature Sensors",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.temperature",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "UNKNOWN",
+                                  "required": false
+                                },
+                                "name": "metaName",
+                                "type": "field",
+                                "value": "meta.name"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "dataId",
+                                "type": "field",
+                                "value": "packet.dataIdString"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($from: Long!, $to: Long!) {\n  queryStatus(from: $from, to: $to) {\n    temperature {\n      dateMillis\n      fragmentIdString\n      packet {\n        temperatureFahrenheit\n        dataIdString\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n      meta {\n        name\n      }\n    }\n  }\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels.metaName} (${__field.labels.fragmentId}-${__field.labels.dataId})",
+                  "unit": "fahrenheit",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-18": {
+        "kind": "Panel",
+        "spec": {
+          "id": 18,
+          "title": "Energy used over time (Stacked)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.fxDaily",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(from: $from, to: $to, sourceId: $sourceId) {\n    fxDaily {\n      dateMillis\n      fragmentIdString\n      packet {\n        inverterKWH\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "kwatth",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-19": {
+        "kind": "Panel",
+        "spec": {
+          "id": 19,
+          "title": "Device Temperature",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.cpuTemperature",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "UNKNOWN",
+                                  "required": false
+                                },
+                                "name": "deviceName",
+                                "type": "field",
+                                "value": "fragmentDeviceInfo.deviceName"
+                              },
+                              {
+                                "name": "suffix",
+                                "type": "constant",
+                                "value": "CPU"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "queryStatus.roverBattery",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "deviceName",
+                                "type": "field",
+                                "value": "packet.identityInfo.name"
+                              },
+                              {
+                                "name": "suffix",
+                                "type": "constant",
+                                "value": "Battery"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "queryStatus.roverController",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "deviceName",
+                                "type": "field",
+                                "value": "packet.identityInfo.name"
+                              },
+                              {
+                                "name": "suffix",
+                                "type": "constant",
+                                "value": "Internal"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "queryStatus.tracerBattery",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "deviceName",
+                                "type": "field",
+                                "value": "packet.identityInfo.name"
+                              },
+                              {
+                                "name": "suffix",
+                                "type": "constant",
+                                "value": "Battery"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "queryStatus.tracerController",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "deviceName",
+                                "type": "field",
+                                "value": "packet.identityInfo.name"
+                              },
+                              {
+                                "name": "suffix",
+                                "type": "constant",
+                                "value": "Internal"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($from: Long!, $to: Long!) {\n  queryStatus(from: $from, to: $to) {\n    cpuTemperature {\n      dateMillis\n      fragmentIdString\n      packet {\n        cpuTemperatureFahrenheit\n      }\n      fragmentDeviceInfo {\n        deviceName\n      }\n    }\n    roverBattery: roverStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        batteryTemperatureFahrenheit\n        identifier {\n          representation\n        }\n        identityInfo {\n          name\n        }\n      }\n    }\n    roverController: roverStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        controllerTemperatureFahrenheit\n        identifier {\n          representation\n        }\n        identityInfo {\n          name\n        }\n      }\n    }\n    tracerBattery: tracerStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        batteryTemperatureFahrenheit\n        identifier {\n          representation\n        }\n        identityInfo {\n          name\n        }\n      }\n    }\n    tracerController: tracerStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        controllerTemperatureFahrenheit\n        identifier {\n          representation\n        }\n        identityInfo {\n          name\n        }\n      }\n    }\n  }\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels.deviceName} - ${__field.labels.suffix}",
+                  "unit": "fahrenheit",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Battery Voltage",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "BatteryVoltage",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.batteryVoltage",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query BatteryVoltage($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    batteryVoltage {\n      dateMillis\n      fragmentIdString\n      packet {\n        batteryVoltage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}\n",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "volt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 1"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 2"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "Average Battery Voltage",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "BatteryVoltage",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryBatteryRecord.averageBatteryVoltage",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "identifiable.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "identifiable.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query BatteryVoltage($sourceId: String!, $from: Long!, $to: Long!) {\n  queryBatteryRecord(from: $from, to: $to, sourceId: $sourceId) {\n    averageBatteryVoltage {\n      dateMillis\n      data\n      fragmentIdString\n      identifiable {\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "volt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 1"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 2"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-21": {
+        "kind": "Panel",
+        "spec": {
+          "id": 21,
+          "title": "Scheduled Commands",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryAlter.scheduledCommands",
+                            "timeFields": [
+                              {
+                                "timePath": "data.scheduledTimeMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!) {\n  queryAlter(sourceId: $sourceId) {\n    scheduledCommands {\n      data {\n        scheduledTimeMillis\n        commandName\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "countRows": false,
+                  "fields": "",
+                  "reducer": [
+                    "sum"
+                  ],
+                  "show": false
+                },
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "noValue": "No scheduled commands",
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "inspect": false
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-22": {
+        "kind": "Panel",
+        "spec": {
+          "id": 22,
+          "title": "Active Flags",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryAlter.activeFlags",
+                            "timeFields": []
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  queryAlter(sourceId: $sourceId) {\n    activeFlags(dateMillis: $to) {\n      flagData {\n        flagName\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "countRows": false,
+                  "fields": "",
+                  "reducer": [
+                    "sum"
+                  ],
+                  "show": false
+                },
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "noValue": "No active flags",
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "inspect": false
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-23": {
+        "kind": "Panel",
+        "spec": {
+          "id": 23,
+          "title": "Battery Voltage Temperature Compensated",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "operationName": "BatteryVoltage",
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryStatus.batteryVoltageTemperatureCompensated",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "identifiable.identityInfo.displayName"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifier",
+                                "type": "field",
+                                "value": "identifiable.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query BatteryVoltage($sourceId: String!, $from: Long!, $to: Long!) {\n  queryStatus(sourceId: $sourceId, from: $from, to: $to) {\n    batteryVoltageTemperatureCompensated {\n      dateMillis\n      fragmentIdString\n      data\n      identifiable {\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}\n",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "volt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": 1500000,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 1"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FX 2"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 3"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MX 4"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Rover 40A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tracer 20A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-24": {
+        "kind": "Panel",
+        "spec": {
+          "id": 24,
+          "title": "Panel Title",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "queryFXCharging",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($from: Long!, $to: Long!) {\n  queryFXCharging(from: $from, to: $to, fragmentId: 1) {\n    dateMillis\n    data {\n      remainingAbsorbTimeMillis\n      remainingFloatTimeMillis\n      remainingEqualizeTimeMillis\n    }\n  }\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "data.remainingAbsorbTimeMillis": "Absorb (Full Charge)",
+                        "data.remainingEqualizeTimeMillis": "Equalize (Sometimes used)",
+                        "data.remainingFloatTimeMillis": "Float (Ignore)"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ms",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Temperature Data",
+          "description": "A reading of temperatures. \n\nNote that the values displayed here are not affected by the currently selected Source ID",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.temperature",
+                            "labelOptions": [
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "UNKNOWN",
+                                  "required": false
+                                },
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "meta.name"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifierRepresentation",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "data.roverStatus",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Battery"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              },
+                              {
+                                "fieldConfig": {
+                                  "defaultValue": "",
+                                  "required": true
+                                },
+                                "name": "identifierRepresentation",
+                                "type": "field",
+                                "value": "packet.identifier.representation"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryStatusLast(sourceId: $sourceId, to: $to) {\n    temperature {\n      dateMillis\n      fragmentIdString\n      packet {\n        temperatureFahrenheit\n        identifier {\n          representation\n        }\n      }\n      meta {\n        name\n      }\n    }\n    roverStatus {\n      dateMillis\n      fragmentIdString\n      packet {\n        batteryTemperatureFahrenheit\n        identifier {\n          representation\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"default\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "fahrenheit",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "semi-dark-purple"
+                      },
+                      {
+                        "value": -5,
+                        "color": "dark-blue"
+                      },
+                      {
+                        "value": 32,
+                        "color": "blue"
+                      },
+                      {
+                        "value": 45,
+                        "color": "super-light-blue"
+                      },
+                      {
+                        "value": 55,
+                        "color": "light-green"
+                      },
+                      {
+                        "value": 65,
+                        "color": "semi-dark-green"
+                      },
+                      {
+                        "value": 85,
+                        "color": "#EAB839"
+                      },
+                      {
+                        "value": 95.1,
+                        "color": "semi-dark-red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "PV Wattage",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.solar",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryStatusLast(to: $to, sourceId: $sourceId) {\n    solar {\n      dateMillis\n      packet {\n        pvWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "gauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "sum"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true,
+                "sizing": "auto"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "min": 0,
+                  "max": 3000,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "#2b2b2b"
+                      },
+                      {
+                        "value": 100,
+                        "color": "yellow"
+                      },
+                      {
+                        "value": 2300,
+                        "color": "semi-dark-orange"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Power Usage",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.fxStatus",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryStatusLast(to: $to, sourceId: $sourceId) {\n    fxStatus {\n      dateMillis\n      packet {\n        powerUsageWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "gauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "sum"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true,
+                "sizing": "auto"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "min": 0,
+                  "max": 2500,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 130,
+                        "color": "blue"
+                      },
+                      {
+                        "value": 630,
+                        "color": "yellow"
+                      },
+                      {
+                        "value": 1500,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 2300,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "Daily kWh",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.data",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data:queryFullDay(from:$to, to:$to, sourceId:$sourceId) {\n    data:singleDailyKWH {\n      dateMillis\n      data\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "gauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "sum"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true,
+                "sizing": "auto"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kWh",
+                  "decimals": 1,
+                  "min": 0,
+                  "max": 20,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "dark-green"
+                      },
+                      {
+                        "value": 5,
+                        "color": "green"
+                      },
+                      {
+                        "value": 10,
+                        "color": "#33fd18"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "PV Wattage",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.solar",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "field",
+                                "value": "packet.identityInfo.displayName"
+                              },
+                              {
+                                "name": "fragmentId",
+                                "type": "field",
+                                "value": "fragmentIdString"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryStatusLast(to: $to, sourceId: $sourceId) {\n    solar {\n      dateMillis\n      fragmentIdString\n      packet {\n        pvWattage\n        identifier {\n          representation\n        }\n        identityInfo {\n          displayName\n        }\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "bargauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 10,
+                "minVizWidth": 0,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "last"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "watt",
+                  "min": 0,
+                  "max": 1400,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "#2b2b2b"
+                      },
+                      {
+                        "value": 100,
+                        "color": "yellow"
+                      },
+                      {
+                        "value": 800,
+                        "color": "semi-dark-orange"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Device Mode",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "data.solarDevice",
+                            "timeFields": [
+                              {
+                                "timePath": "dateMillis"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  data: queryStatusLast(to: $to, sourceId: $sourceId) {\n    solarDevice {\n      packet {\n        identityInfo {\n          displayName\n        }\n        modeName: solarModeTypeDisplayName\n      }\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "includeByName": {},
+                      "indexByName": {
+                        "packet.identityInfo.displayName": 0,
+                        "packet.modeName": 1
+                      },
+                      "renameByName": {
+                        "packet.identityInfo.displayName": "Device",
+                        "packet.modeName": "Mode"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "countRows": false,
+                  "fields": "",
+                  "reducer": [
+                    "sum"
+                  ],
+                  "show": false
+                },
+                "showHeader": true,
+                "sortBy": []
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "#2b2b2b"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": false,
+                    "inspect": false
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Device"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 88
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mode"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Solcast kWh Forecasts",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "retrodaredevil-wildgraphql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "parsingOptions": [
+                          {
+                            "dataPath": "today.data",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Today's Forecast"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dayStart"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "tomorrow.data",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Tomorrow's Forecast"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dayStart"
+                              }
+                            ]
+                          },
+                          {
+                            "dataPath": "dayAfterTomorrow.data",
+                            "labelOptions": [
+                              {
+                                "name": "displayName",
+                                "type": "constant",
+                                "value": "Day After Tommorrow's Forecast"
+                              }
+                            ],
+                            "timeFields": [
+                              {
+                                "timePath": "dayStart"
+                              }
+                            ]
+                          }
+                        ],
+                        "queryText": "query ($sourceId: String!, $to: Long!) {\n  today: querySolcastDay(to: $to, sourceId: $sourceId) {\n    data: queryEnergyEstimate {\n      dayStart\n      dailyKWH\n    }\n  }\n  tomorrow: querySolcastDay(to: $to, sourceId: $sourceId) {\n    data: queryEnergyEstimate(offset: 1) {\n      dayStart\n      dailyKWH\n    }\n  }\n  dayAfterTomorrow: querySolcastDay(to: $to, sourceId: $sourceId) {\n    data: queryEnergyEstimate(offset: 2) {\n      dayStart\n      dailyKWH\n    }\n  }\n}",
+                        "variables": "{\n  \"sourceId\": \"$sourceId\"\n}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "bargauge",
+            "version": "12.0.1",
+            "spec": {
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 10,
+                "minVizWidth": 0,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "last"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__field.labels[\"displayName\"]}",
+                  "unit": "kWh",
+                  "decimals": 1,
+                  "min": 0,
+                  "max": 20,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "#2b2b2b"
+                      },
+                      {
+                        "value": 0.5,
+                        "color": "#77a272"
+                      },
+                      {
+                        "value": 1.5,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "GridLayout",
+      "spec": {
+        "items": [
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-1"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 4,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-3"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 0,
+              "width": 4,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-4"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 16,
+              "y": 0,
+              "width": 4,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 20,
+              "y": 0,
+              "width": 4,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-6"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 6,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-2"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 6,
+              "width": 3,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-7"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 15,
+              "y": 6,
+              "width": 3,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-8"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 18,
+              "y": 6,
+              "width": 3,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-9"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 21,
+              "y": 6,
+              "width": 3,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-10"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 14,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-11"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 14,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-17"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 22,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-12"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 22,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-14"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 30,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-13"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 30,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-15"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 38,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-18"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 38,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-16"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 46,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-19"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 46,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-20"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 54,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-21"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 54,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-23"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 62,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-22"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 62,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-24"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [
+      {
+        "title": "SolarThing Dashboard Links",
+        "type": "dashboards",
+        "icon": "external link",
+        "tooltip": "",
+        "url": "",
+        "tags": [
+          "SolarThing"
+        ],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": true,
+        "keepTime": true
+      }
+    ],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "SolarThing"
+    ],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-6h",
+      "to": "now",
+      "autoRefresh": "30s",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Wild Mountain Farms SolarThing",
+    "variables": [
+      {
+        "kind": "DatasourceVariable",
+        "spec": {
+          "name": "datasource",
+          "pluginId": "retrodaredevil-wildgraphql-datasource",
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "current": {
+            "text": "Wild Mountain Farms SolarThing",
+            "value": "9b2fe259-3112-4fb0-8d88-0788c6d6b5b4"
+          },
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "label": "Data source",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "CustomVariable",
+        "spec": {
+          "name": "sourceId",
+          "query": "default,cabin",
+          "current": {
+            "text": "default",
+            "value": "default"
+          },
+          "options": [
+            {
+              "selected": true,
+              "text": "default",
+              "value": "default"
+            },
+            {
+              "selected": false,
+              "text": "cabin",
+              "value": "cabin"
+            }
+          ],
+          "multi": false,
+          "includeAll": false,
+          "label": "Source ID",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "allowCustomValue": true
+        }
+      }
+    ],
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
+      }
+    }
+  }
+}

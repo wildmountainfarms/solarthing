@@ -8,6 +8,11 @@ end_of_line = lf
 insert_final_newline = true
 charset = utf-8
 
+[*.properties]
+# Spring properties file use ISO-8859-1 by default
+#   https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.files.attributes
+charset = latin1
+
 [*.java]
 indent_style = tab
 max_line_length = 180

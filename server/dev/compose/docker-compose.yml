@@ -1,0 +1,59 @@
+name: solarthing-dev-local
+
+services:
+  couchdb:
+    image: 'apache/couchdb:3'
+    environment: # first time username and password values
+      - 'COUCHDB_USER=admin'
+      - 'COUCHDB_PASSWORD=password'
+    ports:
+      - '5984'
+
+  # http://localhost:5556/.well-known/openid-configuration
+  dex:
+    # https://github.com/dexidp/dex/releases
+    image: ghcr.io/dexidp/dex:v2.46.1
+    networks: []
+    ports:
+      - "127.0.0.1:5556:5556"
+    volumes:
+      - ./dex-config.yml:/etc/dex/config.yml:ro
+    command: ["dex", "serve", "/etc/dex/config.yml"]
+    restart: "no"
+
+  grafana:
+    # https://hub.docker.com/r/grafana/grafana/tags?page=1&name=-ubuntu
+    image: grafana/grafana:13.3.2-ubuntu
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./grafana/provisioned-dashboards:/provisioned-dashboards:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_LOG_LEVEL: info
+      GF_INSTALL_PLUGINS: retrodaredevil-wildgraphql-datasource
+
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_NAME: "Dex"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: "solarthing-grafana"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: "solarthing-grafana-secret"
+      GF_AUTH_GENERIC_OAUTH_SCOPES: "openid profile email groups"
+
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: "http://localhost:5556/auth"  # this one needs to be "publicly" accessible
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: "http://dex:5556/token"
+      GF_AUTH_GENERIC_OAUTH_API_URL: "http://dex:5556/userinfo"
+
+      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: "preferred_username"
+      GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: "name"
+      GF_AUTH_GENERIC_OAUTH_EMAIL_ATTRIBUTE_PATH: "email"
+
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], 'Grafana GrafanaAdmins') && 'GrafanaAdmin' || contains(groups[*], 'Grafana Admins') && 'Admin' || contains(groups[*], 'Grafana Editors') && 'Editor' || 'Viewer'"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "true"
+
+      GF_USERS_AUTO_ASSIGN_ORG: "true"
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: "Viewer"
+
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
+    ports:
+      - "3000:3000/tcp"
+

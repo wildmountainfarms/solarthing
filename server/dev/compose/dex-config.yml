@@ -1,0 +1,60 @@
+# The base URL Dex serves from. Must match what your Spring app uses as issuer-uri.
+issuer: http://localhost:5556
+
+storage:
+  type: memory
+
+web:
+  http: 0.0.0.0:5556
+
+# Disable approval screen so login is one-click
+oauth2:
+  skipApprovalScreen: true
+
+# Your Spring Boot app, registered as an OAuth client
+staticClients:
+  - id: solarthing
+    name: "SolarThing App"
+    secret: solarthing-secret
+    redirectURIs:
+      - http://localhost:8080/login/oauth2/code/dex
+      - http://127.0.0.1:8080/login/oauth2/code/dex
+  - id: solarthing-grafana
+    name: "SolarThing Grafana"
+    secret: solarthing-grafana-secret
+    redirectURIs:
+      - http://localhost:3000/login/generic_oauth
+
+# Enable static (hardcoded) users — no external user store needed
+enablePasswordDB: true
+
+# Note: many of the features we use below are only available after https://github.com/dexidp/dex/releases/tag/v2.45.0
+# https://dexidp.io/docs/connectors/local/#static-configuration-config-file
+staticPasswords:
+  - email: "lavender@localhost"
+    emailVerified: true
+    # password: password
+    # htpasswd -bnBC 10 "" password | tr -d ':\n'
+    hash: "$2y$10$LdsPDsvpSmabqvdYR2XjPOgUfXRrD93QczUWgAwrlAboL2MAuYkmyl"
+    name: "Lavender"
+    # Note: username isn't really used for anything here
+    username: "lavender"
+    # Note that if preferred_username is not specified, it would be not present (null).
+    preferredUsername: "lavender"
+    userID: "00000000-0000-0000-0000-000000000001"
+    groups:
+      - "Admin"
+      - "Grafana GrafanaAdmins"
+  - email: "amber@localhost"
+    emailVerified: true
+    # password: password
+    # htpasswd -bnBC 10 "" password | tr -d ':\n'
+    hash: "$2y$10$LdsPDsvpSmabqvdYR2XjPOgUfXRrD93QczUWgAwrlAboL2MAuYkmyl"
+    name: "Amber"
+    # Note: username isn't really used for anything here
+    username: "amber"
+    # Note that if preferred_username is not specified, it would be not present (null).
+    preferredUsername: "amber"
+    userID: "00000000-0000-0000-0000-000000000002"
+    groups:
+      - "Admin"

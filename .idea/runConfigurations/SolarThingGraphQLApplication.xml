@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SolarThingGraphQLApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+    <additionalParameters>
+      <param>
+        <option name="enabled" value="true" />
+        <option name="name" value="spring.config.additional-location" />
+        <option name="value" value="file:./server/dev/config/application.properties,optional:file:./server/dev/config/application-custom.properties" />
+      </param>
+    </additionalParameters>
+    <module name="solarthing.server.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="me.retrodaredevil.solarthing.rest.SolarThingGraphQLApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
