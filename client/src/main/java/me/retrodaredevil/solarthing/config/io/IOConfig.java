@@ -12,6 +12,7 @@ import org.jspecify.annotations.NullMarked;
 		@JsonSubTypes.Type(StandardIOConfig.class),
 		@JsonSubTypes.Type(DummyModbusIOConfig.class),
 		@JsonSubTypes.Type(BlankIOConfig.class),
+		@JsonSubTypes.Type(FileFollowIOConfig.class),
 })
 @NullMarked
 public interface IOConfig {

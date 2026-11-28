@@ -1,0 +1,20 @@
+{
+  "type": "mate",
+  "source": "default",
+  "fragment": 1,
+  "unique": 60,
+  "database_config": {
+    "databases": [
+      {
+        "external": "client/dev/config/couchdb-dev.json",
+        "settings": {
+          "packet_upload": {
+            "throttle_factor": 3
+          }
+        }
+      }
+    ]
+  },
+  "ignore_check_sum": true,
+  "io": "client/dev/config/script-file-follow-io.json"
+}

@@ -1,0 +1,6 @@
+scripts/input.txt
+scripts/output.txt
+
+config/couchdb-dev.json
+
+**/*custom*

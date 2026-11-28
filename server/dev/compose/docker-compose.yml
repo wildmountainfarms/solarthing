@@ -1,14 +1,6 @@
-name: solarthing-dev-local
+name: solarthing-dev-local-server
 
 services:
-  couchdb:
-    image: 'apache/couchdb:3'
-    environment: # first time username and password values
-      - 'COUCHDB_USER=admin'
-      - 'COUCHDB_PASSWORD=password'
-    ports:
-      - '5984'
-
   # http://localhost:5556/.well-known/openid-configuration
   dex:
     # https://github.com/dexidp/dex/releases

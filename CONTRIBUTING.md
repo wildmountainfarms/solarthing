@@ -1,92 +1,53 @@
 # Contributing
-Contributions are welcome! Feel free to submit an issue to check to see if you want to start working on a feature but aren't
-sure if it will be accepted.
 
-### Compiling (For Testing)
-Run `./compile_and_move.sh`. (You only need to do this if you've changed the code) This updates [solarthing.jar](program/solarthing.jar).
+Thanks for taking an interest in contributing to SolarThing!
 
-## Submitting Changes
-When you submit changes, you should make sure you follow conventions. Most of the time you should test your changes.
 
-If the `.gitignore` file needs something added to it, please add it **at the bottom**.
+## Bugs, feature requests, and discussions
 
----
+Issues should be opened on https://github.com/wildmountainfarms/solarthing/issues.
+There, you can report bugs, join or start discussions of new features, or simply discuss SolarThing.
 
-### Conventions
-This project requires Java 8+. You can fully utilize Java 8 APIs.
 
-You can set your editor up with [Editor Config](https://www.editorconfig.org) to work with the [.editorconfig file](.editorconfig)
-* Use 1 tab for indentation
-* 2 tabs for a continuation indent
+## Contributing new features via merge requests
 
-Use standard Java naming conventions. Use `myCoolId` instead of `myCoolID` and use `myCoolDb` instead of `myCoolDB`. 
+New features should be first talked about on our issues page, https://github.com/wildmountainfarms/solarthing/issues
 
-Exceptions:
-* `myIODevice` not `myIoDevice`
-* `myPVCurrent` not `myPvCurrent`
-* `myKWH` not `myKwh`
-* `myAH` not `myAh`
-* There may be more exceptions already present
+In general, scrutiny of new features comes down to maintainability of those features, especially the maintainability of data stored in the database.
+(Data is typically stored in JSON, and database migrations for historical data are difficult to do!)
 
-Although I wish that some of these conventions could be changed, changing them would result in confusion and more inconsistencies.
+Documentation for new features is usually not required immediately, but should always be done before the feature is relied upon by others.
+https://docs.solarthing.org/en/latest/
 
-### Timer/Timeout Conventions
-The SolarThing codebase has to deal with timers and timeouts. If you just need a timeout (ex: do something after 5 seconds),
-use `System.nanoTime()`. `System.nanoTime()` will not jump around if the clock of the system is changed, so by using this
-obscure bugs can be prevented. In many cases, you need an absolute time that is consistent across systems. This is where it's
-OK to use `System.currentTimeMillis()` or `Instant.now()`.
 
-So:
-* Use `System.nanoTime()` for timeouts and timers that can work with relative time
-* Use `System.currentTimeMillis()` or `Instant.now()` if you need an absolute time
-* Suffix your variable names. So instead of `long lastRunTimestamp`, it should be `long lastRunTimestampMillis` (for an epoch millisecond value)
+### New device support
 
-### Styling
-```javascript
-if(true){ // OK
-}
-if (true) { // OK
-}
-if (true){ // OK
-}
-if(true) { // OK
-}
-```
-Any of those styles will work. You will see throughout the code that it is pretty inconsistent.
-This is because I don't have a preference and I don't really notice much of a difference.
+When possible, configuration of SolarThing for new devices should use the `request` program type,
+which allows for reuse of much of the setup code.
 
-But...
-```javascript
-if( true ){ // NOT OK
-}
-```
 
-### Using Nullable and NotNull
-General rule of thumb:
-* Do not use Nullable and NotNull religiously.
-* If something is Nullable, you should probably annotate it with Nullable.
-* Just because something is NotNull doesn't mean you need to annotate it and everything else with NotNull.
-* But if something is commonly used (public api), then annotating with NotNull can be helpful.
-* Use JSpecify nullability annotations
-* If something is exposed through GraphQL and it is not null, always put a `@NotNull` on it.
-  * TODO update this later
+### New packet types
 
-### Other Conventions
-* Use `java.nio.file` rather than `java.io`.
-* Use `this.myVariable = requireNonNull(myVariable)` over `requireNonNull(this.myVariable = myVariable)`.
-  There is legacy code with the ladder.
+Supporting new packet types should be scrutinized more than support for a new device, although...
 
-### Branching
-If you are committing directly to the wildmountainfarms/solarthing project, you should be using branch names using
-the `my-branch-name` format. Unless you have access to commit to the solarthing project directly, 
-you can name the branch whatever you would like on your forked solarthing repository.
+...new device support usually implies that new packet types are added to SolarThing.
+The introduction of new packets will likely be scrutinized to ensure correctness and completeness.
+Completeness is generally important because an incomplete packet may require updates to its shape in the future,
+introducing nullable properties to support old data which can be annoying to maintain.
 
-### Customizing
-The different command line options give you may ways to receive data and export data. CouchDB and InfluxDB
-are both supported.
 
-If you want to store data in another database, you can create your own implementation of [PacketHandler](core/src/main/java/me/retrodaredevil/solarthing/packets/handling/PacketHandler.java)
+## AI usage
 
-If your implementation is general enough, submit a pull request so others can use your implementation as well!
+AI usage is allowed, but "vibe coding" may result in merge requests being rejected.
+The person proposing changes owns those changes and must thoroughly understand them.
 
-Questions? Bugs? Comments? Visit [our issues page](https://github.com/wildmountainfarms/solarthing)!
+Readability and maintainability of the code are of utmost importance.
+If usage of AI reduces readability or maintainability of proposed changes, those changes may be rejected.
+
+Maintainability also includes ones own knowledge to understand the code.
+If a large feature requiring many changes is proposed, someone needs to understand the new code being introduced so they are able to maintain it and.
+
+
+## Development
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for guidance during development.

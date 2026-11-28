@@ -31,7 +31,7 @@ public final class MateProgramOptions extends PacketHandlingOptionBase implement
 			@JsonProperty("fx_warning_ignore") @Nullable Map<Integer, Integer> fxWarningIgnoreMap) {
 		this.ignoreCheckSum = Boolean.TRUE.equals(ignoreCheckSum);
 		this.correctCheckSum = Boolean.TRUE.equals(correctCheckSum);
-		this.io = requireNonNull(io);
+		this.io = requireNonNull(io, "io");
 		this.fxWarningIgnoreMap = fxWarningIgnoreMap == null ? Collections.emptyMap() : fxWarningIgnoreMap;
 	}
 

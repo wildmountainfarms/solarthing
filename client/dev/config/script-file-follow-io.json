@@ -1,0 +1,5 @@
+{
+  "type": "file-follow",
+  "input": "client/dev/scripts/input.txt",
+  "output": "client/dev/scripts/output.txt"
+}

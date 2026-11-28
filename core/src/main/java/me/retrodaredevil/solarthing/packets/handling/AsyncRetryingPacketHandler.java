@@ -22,28 +22,28 @@ import java.util.concurrent.TimeUnit;
  * NOTE: Once this class has been instantiated, there is no way to stop the thread that has been created.
  * <p>
  * This class functions by retrying any packet upload where calling {@link PacketHandler#handle(PacketCollection)} results in a {@link PacketHandleException}.
+ * <p>
+ * Note that "deduplication" of packets is not supported, so this should not be used for {@code status} packets since {@code status} packets reuse IDs to overwrite packets based on the {@code unqiue} config value.
  */
 @NullMarked
 public class AsyncRetryingPacketHandler implements PacketHandler {
 	private static final Logger LOGGER = LoggerFactory.getLogger(AsyncRetryingPacketHandler.class);
 
-	private final InstantSource instantSource;
-	private final Duration durationToKeep;
 	private final PacketHandler packetHandler;
 
 	private final ExecutorService mainExecutorService = Executors.newSingleThreadExecutor();
-	private final ScheduledExecutorService reuploadExecutorService = Executors.newSingleThreadScheduledExecutor();
 
 	private final NavigableSet<PacketGroupNode<PacketCollection>> packetCollections = new TreeSet<>();
 
 	/**
+	 * @param instantSource The instant source to obtain "now"
+	 * @param durationToKeep The duration back that packets should be kept for. Packets older than this value that failed to be uploaded will be discarded.
 	 * @param packetHandler The {@link PacketHandler} to use. Note: This should be thread safe, as {@link PacketHandler#handle(PacketCollection)} may be called in parallel
 	 */
 	public AsyncRetryingPacketHandler(InstantSource instantSource, Duration durationToKeep, PacketHandler packetHandler) {
-		this.instantSource = instantSource;
-		this.durationToKeep = durationToKeep;
 		this.packetHandler = packetHandler;
 
+		ScheduledExecutorService reuploadExecutorService = Executors.newSingleThreadScheduledExecutor();
 		reuploadExecutorService.scheduleWithFixedDelay(
 				() -> {
 					// We don't have to worry about synchronizing at all because our executorService executes on a single thread
