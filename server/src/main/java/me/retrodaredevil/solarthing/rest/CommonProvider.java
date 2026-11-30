@@ -27,8 +27,6 @@ public class CommonProvider {
 
 	@Value("${solarthing.config.database}")
 	private Path databaseFile;
-	@Value("${solarthing.config.replicate:#{null}}")
-	private @Nullable Path replicateDatabaseFile;
 	@Value("${solarthing.config.default_source:#{null}}")
 	private @Nullable String defaultSourceId;
 	@Value("${solarthing.config.default_fragment:#{null}}")

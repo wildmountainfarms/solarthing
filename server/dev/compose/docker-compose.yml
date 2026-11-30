@@ -5,17 +5,17 @@ services:
   dex:
     # https://github.com/dexidp/dex/releases
     image: ghcr.io/dexidp/dex:v2.46.1
-    networks: []
+    restart: "no"
     ports:
       - "127.0.0.1:5556:5556"
     volumes:
       - ./dex-config.yml:/etc/dex/config.yml:ro
     command: ["dex", "serve", "/etc/dex/config.yml"]
-    restart: "no"
 
   grafana:
     # https://hub.docker.com/r/grafana/grafana/tags?page=1&name=-ubuntu
     image: grafana/grafana:13.3.2-ubuntu
+    restart: "no"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
