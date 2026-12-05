@@ -18,6 +18,7 @@ import tools.jackson.core.json.JsonReadFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -33,7 +34,7 @@ class GraphQLHttpJacksonTest {
 
 	@Test
 	void httpRequestsUseTheConfiguredMapper() throws Exception {
-		MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+		MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 		// This nonstandard JSON is accepted only by the customized mapper below.
 		MvcResult result = mvc.perform(post("/graphql")
 				.contentType(APPLICATION_JSON).accept(APPLICATION_JSON)

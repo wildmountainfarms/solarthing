@@ -33,15 +33,23 @@ dependencies {
 	api(project(":serviceapi"))
 	annotationProcessor(project(":process-annotations"))
 
-	implementation("org.springframework.boot:spring-boot-starter-web") {
-		exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
-	}
+	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("org.springframework.boot:spring-boot-starter-log4j2")
-	testImplementation("org.springframework.boot:spring-boot-starter-test") {
-		exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
-	}
-	implementation("org.springframework.boot:spring-boot-starter-graphql") {
-		exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+	implementation("org.springframework.boot:spring-boot-starter-graphql")
+
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+
+	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("org.springframework.security:spring-security-test")
+
+	modules {
+		// https://docs.spring.io/spring-boot/4.1/how-to/logging.html#howto.logging.log4j
+		module("org.springframework.boot:spring-boot-starter-logging") {
+			// Note: this replacedBy means we don't have to explicitly exclude spring-boot-starter-logging from the different starters that transitively pull it in
+			replacedBy("org.springframework.boot:spring-boot-starter-log4j2", "Use Log4j 2 for server logging")
+		}
 	}
 
 	//    implementation("com.graphql-java:graphql-java:14.0") graphql-spqr adds this dependency

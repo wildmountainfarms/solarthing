@@ -105,4 +105,36 @@ final class PacketCollectionTests {
 		).atZone(ZoneId.systemDefault());
 		assertEquals("190101,12,01/60|Rfg2VA", idGenerator.generateId(zonedDateTime));
 	}
+
+	@Test
+	void testFallBackSeparatesRepeatedHourInBothFormats() {
+		ZoneId zone = ZoneId.of("America/Chicago");
+		ZonedDateTime first = Instant.parse("2026-11-01T06:00:00Z").atZone(zone);
+		ZonedDateTime second = first.plusHours(1);
+
+		PacketCollectionIdGenerator longIds = new HourIntervalPacketCollectionIdGenerator(60, 255);
+		assertEquals("2026,11,01,01,(01/60),[000000ff]", longIds.generateId(first));
+		assertEquals("2026,11,01,01,(01/60),[000000ff]~", longIds.generateId(second));
+		assertEquals("2026,11,01,02,(01/60),[000000ff]", longIds.generateId(second.plusHours(1)));
+
+		PacketCollectionIdGenerator shortIds = new HourIntervalPacketCollectionIdGenerator(60, 255, true);
+		assertEquals("261101,01,01/60|AAAA/w", shortIds.generateId(first));
+		assertEquals("261101,01,01/60|AAAA/w~", shortIds.generateId(second));
+	}
+
+	@Test
+	void testFallBackMarksEntireSlotWhenOverlapEndsMidSlot() {
+		ZoneId zone = ZoneId.of("America/Goose_Bay");
+		ZonedDateTime firstMidnight = Instant.parse("2009-11-01T03:00:00Z").atZone(zone);
+		ZonedDateTime secondMidnight = firstMidnight.plusHours(1);
+		PacketCollectionIdGenerator idGenerator = new HourIntervalPacketCollectionIdGenerator(30, null, true);
+
+		// Goose Bay rolled back from 00:01 to 23:01 the previous day, so the overlap ends
+		//   halfway through the 00:00–00:02 slot. The second pass keeps '~' through 00:01
+		//   to avoid reusing the first midnight's ID. The next slot starts at 00:02.
+		assertEquals("091101,00,01/30", idGenerator.generateId(firstMidnight));
+		assertEquals("091101,00,01/30~", idGenerator.generateId(secondMidnight));
+		assertEquals("091101,00,01/30~", idGenerator.generateId(secondMidnight.plusMinutes(1)));
+		assertEquals("091101,00,02/30", idGenerator.generateId(secondMidnight.plusMinutes(2)));
+	}
 }
