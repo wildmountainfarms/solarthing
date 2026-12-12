@@ -108,6 +108,8 @@ if( true ){ // NOT OK
 ### Misc conventions
 * Use `java.nio.file` rather than `java.io`.
 * Additions to `.gitignore` are encouraged! Please add custom additions to the end of the file.
+* In tests, prefer to create implementations of interfaces rather than mocking them. This applies especially for Spring beans!
+  * Using Mockito is discouraged!
 
 
 

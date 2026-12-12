@@ -8,7 +8,7 @@
       </param>
     </additionalParameters>
     <module name="solarthing.server.main" />
-    <option name="SPRING_BOOT_MAIN_CLASS" value="me.retrodaredevil.solarthing.rest.SolarThingGraphQLApplication" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="me.retrodaredevil.solarthing.server.SolarThingGraphQLApplication" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

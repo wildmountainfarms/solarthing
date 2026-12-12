@@ -114,7 +114,7 @@ tasks.named<ProcessResources>("processResources") {
 tasks.register<JavaExec>("generateSchema") {
 	classpath = sourceSets.main.get().runtimeClasspath
 	// Used to generate schema to file
-	mainClass.set("me.retrodaredevil.solarthing.rest.graphql.OutputSchemaMain")
+	mainClass.set("me.retrodaredevil.solarthing.server.graphql.OutputSchemaMain")
 	// workingDir is implicitly /graphql
 	args("../web/schema.graphqls")
 }
