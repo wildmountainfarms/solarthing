@@ -6,5 +6,5 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public enum SiteFragmentPermission {
 	UPLOAD,
-	
+
 }

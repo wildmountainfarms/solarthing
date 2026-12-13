@@ -13,6 +13,7 @@ import me.retrodaredevil.couchdbjava.request.BulkPostRequest;
 import me.retrodaredevil.couchdbjava.response.BulkDocumentResponse;
 import me.retrodaredevil.couchdbjava.response.BulkGetResponse;
 import me.retrodaredevil.solarthing.SolarThingConstants;
+import me.retrodaredevil.solarthing.annotations.IsCouchDbSpecific;
 import me.retrodaredevil.solarthing.annotations.JsonExplicit;
 import me.retrodaredevil.solarthing.database.MillisQuery;
 import me.retrodaredevil.solarthing.database.MillisQueryBuilder;
@@ -47,6 +48,12 @@ import java.util.*;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * This class holds much of the logic for correctly interacting with and storing data in the cache database.
+ * <p>
+ * Note: this currently only supports CouchDB and will need to be reworked or adjusted to support PostgreSQL.
+ */
+@IsCouchDbSpecific
 @NullMarked
 public class CacheHandler {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CacheHandler.class);

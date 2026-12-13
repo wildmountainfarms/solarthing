@@ -1,6 +1,7 @@
 package me.retrodaredevil.solarthing.commands.packets.open;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
+import me.retrodaredevil.solarthing.annotations.IsCouchDbSpecific;
 import me.retrodaredevil.solarthing.type.open.OpenSourcePacket;
 import me.retrodaredevil.solarthing.packets.TypedDocumentedPacket;
 import org.jspecify.annotations.NullMarked;
@@ -17,6 +18,7 @@ import org.jspecify.annotations.NullMarked;
 		@JsonSubTypes.Type(RequestHeartbeatPacket.class),
 		@JsonSubTypes.Type(FlagAliasAddPacket.class),
 })
+@IsCouchDbSpecific
 @NullMarked
 public interface CommandOpenPacket extends TypedDocumentedPacket<CommandOpenPacketType>, OpenSourcePacket {
 }

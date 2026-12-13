@@ -3,6 +3,7 @@ package me.retrodaredevil.solarthing.server.graphql.service.web;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import me.retrodaredevil.solarthing.annotations.GraphQLInclude;
+import me.retrodaredevil.solarthing.annotations.IsCouchDbSpecific;
 import me.retrodaredevil.solarthing.annotations.JsonExplicit;
 import okhttp3.Cookie;
 import okhttp3.HttpUrl;
@@ -18,16 +19,17 @@ import static java.util.Objects.requireNonNull;
  * Although this is a concrete class, its internals may change if other components of SolarThing change.
  */
 @JsonExplicit
+@IsCouchDbSpecific
 @NullMarked
-public class DatabaseAuthorization {
+public class CouchDbDatabaseAuthorization {
 	private final Cookie cookie;
 
-	private DatabaseAuthorization(Cookie cookie) {
+	private CouchDbDatabaseAuthorization(Cookie cookie) {
 		this.cookie = cookie;
 	}
 
 	@JsonCreator
-	public static DatabaseAuthorization create(
+	public static CouchDbDatabaseAuthorization create(
 			@JsonProperty("url") String urlString,
 			@JsonProperty("cookie") String cookieString
 	) {
@@ -36,10 +38,10 @@ public class DatabaseAuthorization {
 		HttpUrl url = HttpUrl.get("https://" + urlString);
 		requireNonNull(url, "Parsing URL resulted in null! urlString: " + urlString);
 		Cookie cookie = requireNonNull(Cookie.parse(url, cookieString), "Parsing cookie resulted in null! cookieString: " + cookieString + " urlString: " + urlString);
-		return new DatabaseAuthorization(cookie);
+		return new CouchDbDatabaseAuthorization(cookie);
 	}
-	public static DatabaseAuthorization create(Cookie cookie) {
-		return new DatabaseAuthorization(cookie);
+	public static CouchDbDatabaseAuthorization create(Cookie cookie) {
+		return new CouchDbDatabaseAuthorization(cookie);
 	}
 
 

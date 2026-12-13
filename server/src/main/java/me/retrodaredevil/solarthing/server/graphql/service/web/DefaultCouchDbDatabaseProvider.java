@@ -21,7 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 import static java.util.Objects.requireNonNull;
 
 @NullMarked
-public class DefaultDatabaseProvider implements DatabaseProvider {
+public class DefaultCouchDbDatabaseProvider implements CouchDbDatabaseProvider {
 
 	private final CouchDbDatabaseSettings couchDbDatabaseSettings;
 	private final ObjectMapper objectMapper;
@@ -29,7 +29,7 @@ public class DefaultDatabaseProvider implements DatabaseProvider {
 	private final OkHttpCouchDbInstance noAuthInstance;
 	private final CouchDbInstance defaultInstance;
 
-	public DefaultDatabaseProvider(CouchDbDatabaseSettings couchDbDatabaseSettings, ObjectMapper objectMapper) {
+	public DefaultCouchDbDatabaseProvider(CouchDbDatabaseSettings couchDbDatabaseSettings, ObjectMapper objectMapper) {
 		this.couchDbDatabaseSettings = couchDbDatabaseSettings;
 		this.objectMapper = objectMapper;
 
@@ -38,16 +38,16 @@ public class DefaultDatabaseProvider implements DatabaseProvider {
 	}
 
 	@Override
-	public SolarThingDatabase getDatabase(@Nullable DatabaseAuthorization databaseAuthorization) {
+	public SolarThingDatabase getDatabase(@Nullable CouchDbDatabaseAuthorization couchDbDatabaseAuthorization) {
 		final CouchDbInstance instance;
-		if (databaseAuthorization == null) {
+		if (couchDbDatabaseAuthorization == null) {
 			instance = defaultInstance;
 		} else {
 			// note that in this case, we ignore couchDbDatabaseSettings.getCouchProperties().useBasicAuth()
 			instance = new OkHttpCouchDbInstance(
 					OkHttpUtil.createBuilder(couchDbDatabaseSettings.getOkHttpProperties()).build(),
 					couchDbDatabaseSettings.getCouchProperties().getHttpUrl(),
-					new ExistingCookieAuthHandler(databaseAuthorization.getCookie())
+					new ExistingCookieAuthHandler(couchDbDatabaseAuthorization.getCookie())
 			);
 		}
 		// Notice that objectMapper is likely not lenient, but that's OK. We expect the user to keep this program up to date
@@ -55,7 +55,7 @@ public class DefaultDatabaseProvider implements DatabaseProvider {
 	}
 
 	@Override
-	public DatabaseAuthorization authorize(String username, String password) {
+	public CouchDbDatabaseAuthorization authorize(String username, String password) {
 		CookieAuthHandler cookieAuthHandler = new CookieAuthHandler(username, password);
 		try {
 			cookieAuthHandler.authSession(noAuthInstance);
@@ -63,6 +63,6 @@ public class DefaultDatabaseProvider implements DatabaseProvider {
 			throw new DatabaseException(e);
 		}
 		Cookie cookie = requireNonNull(cookieAuthHandler.getAuthCookie());
-		return DatabaseAuthorization.create(cookie);
+		return CouchDbDatabaseAuthorization.create(cookie);
 	}
 }

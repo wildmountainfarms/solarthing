@@ -4,8 +4,14 @@ import graphql.GraphQL;
 import graphql.schema.GraphQLSchema;
 import io.leangen.graphql.GraphQLSchemaGenerator;
 import io.leangen.graphql.generator.mapping.common.NonNullMapper;
+import me.retrodaredevil.couchdb.CouchDbUtil;
+import me.retrodaredevil.couchdbjava.CouchDbInstance;
 import me.retrodaredevil.solarthing.config.databases.implementations.CouchDbDatabaseSettings;
+import me.retrodaredevil.solarthing.database.SolarThingDatabase;
+import me.retrodaredevil.solarthing.database.couchdb.CouchDbSolarThingDatabase;
 import me.retrodaredevil.solarthing.packets.collection.DefaultInstanceOptions;
+import me.retrodaredevil.solarthing.packets.collection.parsing.PacketParsingErrorHandler;
+import me.retrodaredevil.solarthing.server.ServerDatabaseSettings;
 import me.retrodaredevil.solarthing.server.cache.CacheController;
 import me.retrodaredevil.solarthing.server.exceptions.SolarThingConfigurationException;
 import me.retrodaredevil.solarthing.server.graphql.service.SolarThingGraphQLAlterService;
@@ -15,8 +21,8 @@ import me.retrodaredevil.solarthing.server.graphql.service.SolarThingGraphQLFXSe
 import me.retrodaredevil.solarthing.server.graphql.service.SolarThingGraphQLLongTermService;
 import me.retrodaredevil.solarthing.server.graphql.service.SolarThingGraphQLService;
 import me.retrodaredevil.solarthing.server.graphql.service.SolarThingGraphQLSolcastService;
-import me.retrodaredevil.solarthing.server.graphql.service.web.DefaultDatabaseProvider;
-import me.retrodaredevil.solarthing.server.graphql.service.web.SolarThingAdminService;
+import me.retrodaredevil.solarthing.server.graphql.service.web.DefaultCouchDbDatabaseProvider;
+import me.retrodaredevil.solarthing.server.graphql.service.web.SolarThingCouchDbAdminService;
 import me.retrodaredevil.solarthing.server.graphql.solcast.SolcastConfig;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -42,8 +48,21 @@ import java.util.Collections;
 public class GraphQLProvider {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GraphQLProvider.class);
 
-	static GraphQLSchemaGenerator createGraphQLSchemaGenerator(Clock clock, ObjectMapper objectMapper, CouchDbDatabaseSettings couchDbDatabaseSettings, DefaultInstanceOptions defaultInstanceOptions, SolcastConfig solcastConfig, CacheController cacheController) {
-		SimpleQueryHandler simpleQueryHandler = new SimpleQueryHandler(defaultInstanceOptions, couchDbDatabaseSettings, objectMapper);
+	/**
+	 *
+	 * @param couchDbDatabaseSettings The CouchDB database settings, or null. Providing null will disable some CouchDB specific functionality
+	 */
+	static GraphQLSchemaGenerator createGraphQLSchemaGenerator(
+			Clock clock,
+			ObjectMapper objectMapper,
+			SolarThingDatabase database,
+			@Nullable CouchDbDatabaseSettings couchDbDatabaseSettings,
+			DefaultInstanceOptions defaultInstanceOptions,
+			SolcastConfig solcastConfig,
+			CacheController cacheController
+	) {
+
+		SimpleQueryHandler simpleQueryHandler = new SimpleQueryHandler(defaultInstanceOptions, database);
 		ZoneId zoneId = clock.getZone();
 		return GraphQLJacksonConfiguration.schemaGenerator(objectMapper)
 				.withBasePackages("me.retrodaredevil.solarthing")
@@ -56,7 +75,7 @@ public class GraphQLProvider {
 				.withOperationsFromSingleton(new SolarThingGraphQLFXService(simpleQueryHandler))
 				.withOperationsFromSingleton(new SolarThingGraphQLSolcastService(solcastConfig, zoneId, cacheController))
 				.withOperationsFromSingleton(new SolarThingGraphQLAlterService(simpleQueryHandler))
-				.withOperationsFromSingleton(new SolarThingAdminService(new DefaultDatabaseProvider(couchDbDatabaseSettings, objectMapper)))
+				.withOperationsFromSingleton(new SolarThingCouchDbAdminService(couchDbDatabaseSettings == null ? null : new DefaultCouchDbDatabaseProvider(couchDbDatabaseSettings, objectMapper)))
 				.withTypeMappers((config, defaults) -> defaults.replace(NonNullMapper.class, ignored -> new DefaultNonNullMapper()))
 				.withSchemaTransformers((config, defaults) -> defaults.replace(NonNullMapper.class, ignored -> new DefaultNonNullMapper()))
 				.withTypeInfoGenerator(new SolarThingTypeInfoGenerator());
@@ -68,7 +87,7 @@ public class GraphQLProvider {
 			@Nullable Path solcastFile,
 
 			Clock clock,
-			CouchDbDatabaseSettings couchDbDatabaseSettings,
+			ServerDatabaseSettings serverDatabaseSettings,
 			DefaultInstanceOptions defaultInstanceOptions,
 			CacheController cacheController,
 			ObjectMapper objectMapper
@@ -86,7 +105,31 @@ public class GraphQLProvider {
 			}
 		}
 
-		GraphQLSchema schema = createGraphQLSchemaGenerator(clock, objectMapper, couchDbDatabaseSettings, defaultInstanceOptions, solcastConfig, cacheController).generate();
+
+		final CouchDbDatabaseSettings couchDbDatabaseSettings;
+		final SolarThingDatabase database = switch (serverDatabaseSettings) {
+			case ServerDatabaseSettings.CouchDb couchDb -> {
+				couchDbDatabaseSettings = couchDb.couchDbDatabaseSettings();
+				CouchDbInstance instance = CouchDbUtil.createInstance(couchDbDatabaseSettings.getCouchProperties(), couchDbDatabaseSettings.getOkHttpProperties());
+				// Notice that objectMapper is likely not lenient, but that's OK. We expect the user to keep this program up to date.
+				//   Context: CouchDbSolarThingDatabase's constructor Javadoc expects the passed ObjectMapper to be lenient (e.i. FAIL_ON_UNKNOWN_PROPERTIES should be disabled),
+				//   but the passed ObjectMapper is usually our JsonMapper bean, which is not lenient.
+				//   A "lenient" mapper is usually wanted by CouchDbSolarThingDatabase so that new fields added to existing packets don't cause failures, but we're OK with making the user keep SolarThing Server up to date.
+				yield new CouchDbSolarThingDatabase(instance, PacketParsingErrorHandler.DO_NOTHING, objectMapper);
+			}
+			// TODO add case for PostgreSQL and set couchDbDatabaseSettings to null here
+		};
+
+
+		GraphQLSchema schema = createGraphQLSchemaGenerator(
+				clock,
+				objectMapper,
+				database,
+				couchDbDatabaseSettings,
+				defaultInstanceOptions,
+				solcastConfig,
+				cacheController
+		).generate();
 
 		GraphQL graphQL = GraphQL.newGraphQL(schema)
 				.defaultDataFetcherExceptionHandler(new SolarThingExceptionHandler())

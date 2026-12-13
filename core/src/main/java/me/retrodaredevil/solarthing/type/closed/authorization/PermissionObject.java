@@ -3,11 +3,11 @@ package me.retrodaredevil.solarthing.type.closed.authorization;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import me.retrodaredevil.solarthing.annotations.IsCouchDbSpecific;
 import me.retrodaredevil.solarthing.annotations.JsonExplicit;
 import me.retrodaredevil.solarthing.packets.security.crypto.InvalidKeyException;
 import me.retrodaredevil.solarthing.packets.security.crypto.KeyUtil;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 import java.security.PublicKey;
 
@@ -19,7 +19,8 @@ import static java.util.Objects.requireNonNull;
  * checked each time a particular permission needs to be used.
  */
 @JsonExplicit
-@JsonIgnoreProperties(value = {"fragments"}, allowGetters = true) // we need to allow this to be present for a few versions after we remove this to allow SolarThing instances to be updated to accept packets that do NOT have this property
+@JsonIgnoreProperties(value = {"fragments"}) // "fragments" field became deprecated in 2022, but its getter provided a null value until late 2026 (for compatibility reasons), so data before 2027 in solarthing_closed's authorized document still contains this field, hence the need to ignore it
+@IsCouchDbSpecific
 @NullMarked
 public final class PermissionObject {
 	private final String publicKey;
@@ -39,12 +40,5 @@ public final class PermissionObject {
 
 	public PublicKey getPublicKeyObject() {
 		return publicKeyObject;
-	}
-
-	@Deprecated
-	@JsonProperty("fragments")
-	private @Nullable Object getFragments() {
-		// We need to return something here for the resulting serialization to be compatible with older SolarThing version's deserialization.
-		return null;
 	}
 }

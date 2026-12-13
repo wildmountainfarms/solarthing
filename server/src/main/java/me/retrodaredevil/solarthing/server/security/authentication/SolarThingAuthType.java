@@ -8,5 +8,5 @@ public enum SolarThingAuthType {
 	JWT,
 	API_KEY,
 	ANONYMOUS,
-	
+
 }

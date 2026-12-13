@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
 @NullMarked
-class DatabaseAuthorizationTest {
+class CouchDbDatabaseAuthorizationTest {
 
 	@Test
 	void test() {
 		ObjectMapper objectMapper = JacksonUtil.defaultMapper();
-		String output = objectMapper.writeValueAsString(DatabaseAuthorization.create(
+		String output = objectMapper.writeValueAsString(CouchDbDatabaseAuthorization.create(
 				new Cookie.Builder()
 						.name("AuthSession")
 						.value("mybase64datahere")
@@ -26,6 +26,6 @@ class DatabaseAuthorizationTest {
 
 	@Test
 	void testCreate() {
-		DatabaseAuthorization.create("db.example.com", "AuthSession=mysecrethere; expires=Tue, 07 Jun 2022 04:11:52 GMT; path=/; httponly");
+		CouchDbDatabaseAuthorization.create("db.example.com", "AuthSession=mysecrethere; expires=Tue, 07 Jun 2022 04:11:52 GMT; path=/; httponly");
 	}
 }

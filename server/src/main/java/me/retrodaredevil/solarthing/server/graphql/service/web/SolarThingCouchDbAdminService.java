@@ -4,6 +4,7 @@ import io.leangen.graphql.annotations.GraphQLArgument;
 import io.leangen.graphql.annotations.GraphQLMutation;
 import io.leangen.graphql.annotations.GraphQLQuery;
 import me.retrodaredevil.solarthing.SolarThingDatabaseType;
+import me.retrodaredevil.solarthing.annotations.IsCouchDbSpecific;
 import me.retrodaredevil.solarthing.database.DatabaseSource;
 import me.retrodaredevil.solarthing.database.MillisQueryBuilder;
 import me.retrodaredevil.solarthing.database.SessionInfo;
@@ -21,6 +22,7 @@ import me.retrodaredevil.solarthing.server.graphql.packets.nodes.SimpleNode;
 import me.retrodaredevil.solarthing.server.graphql.service.web.authorization.AuthorizedSender;
 import me.retrodaredevil.solarthing.type.closed.authorization.AuthorizationPacket;
 import me.retrodaredevil.solarthing.type.closed.authorization.PermissionObject;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -35,26 +37,36 @@ import java.util.stream.Collectors;
 
 import static java.util.Objects.requireNonNull;
 
+@IsCouchDbSpecific
 @NullMarked
-public class SolarThingAdminService {
+public class SolarThingCouchDbAdminService {
 
-	private final DatabaseProvider databaseProvider;
+	private final @Nullable CouchDbDatabaseProvider couchDbDatabaseProvider;
 
-	public SolarThingAdminService(DatabaseProvider databaseProvider) {
-		this.databaseProvider = databaseProvider;
+	public SolarThingCouchDbAdminService(@Nullable CouchDbDatabaseProvider couchDbDatabaseProvider) {
+		this.couchDbDatabaseProvider = couchDbDatabaseProvider;
+	}
+
+	@EnsuresNonNull("couchDbDatabaseProvider")
+	private void requireCouchDbDatabaseProvider() {
+		if (couchDbDatabaseProvider == null) {
+			throw new UnsupportedOperationException("Admin endpoints are not supported when CouchDB is not configured!");
+		}
 	}
 
 	@GraphQLQuery
-	public DatabaseAuthorization databaseAuthorize(String username, String password) {
-		return databaseProvider.authorize(username, password);
+	public CouchDbDatabaseAuthorization databaseAuthorize(String username, String password) {
+		requireCouchDbDatabaseProvider();
+		return couchDbDatabaseProvider.authorize(username, password);
 	}
 
 	@GraphQLQuery
-	public @Nullable String username(@Nullable DatabaseAuthorization authorization) {
+	public @Nullable String username(@Nullable CouchDbDatabaseAuthorization authorization) {
+		requireCouchDbDatabaseProvider();
 		// Allow authorization to be nullable, because it is valid to call getSessionInfo() without being logged in
 		final SessionInfo sessionInfo;
 		try {
-			sessionInfo = databaseProvider.getDatabase(authorization).getSessionInfo();
+			sessionInfo = couchDbDatabaseProvider.getDatabase(authorization).getSessionInfo();
 		} catch (SolarThingDatabaseException e) {
 			throw new DatabaseException(e);
 		}
@@ -63,9 +75,10 @@ public class SolarThingAdminService {
 
 	@GraphQLQuery
 	public List<AuthorizedSender> authorizedSenders() {
+		requireCouchDbDatabaseProvider();
 		final AuthorizationPacket authorizationPacket;
 		try {
-			authorizationPacket = databaseProvider.getDatabase(null).queryAuthorized().getPacket();
+			authorizationPacket = couchDbDatabaseProvider.getDatabase(null).queryAuthorized().getPacket();
 		} catch (SolarThingDatabaseException e) {
 			throw new DatabaseException(e);
 		}
@@ -77,10 +90,11 @@ public class SolarThingAdminService {
 	}
 	@GraphQLQuery
 	public List<SimpleNode<AuthNewSenderPacket>> authRequests() {
+		requireCouchDbDatabaseProvider();
 		Instant startTime = Instant.now().minus(Duration.ofHours(4));
 		final List<StoredPacketGroup> rawPackets;
 		try {
-			rawPackets = databaseProvider.getDatabase(null).getOpenDatabase().query(new MillisQueryBuilder().startKey(startTime.toEpochMilli()).build());
+			rawPackets = couchDbDatabaseProvider.getDatabase(null).getOpenDatabase().query(new MillisQueryBuilder().startKey(startTime.toEpochMilli()).build());
 		} catch (SolarThingDatabaseException e) {
 			throw new DatabaseException(e);
 		}
@@ -108,8 +122,9 @@ public class SolarThingAdminService {
 		}
 	}
 	@GraphQLMutation
-	public void removeAuthorizedSender(DatabaseAuthorization authorization, String sender) {
-		SolarThingDatabase database = databaseProvider.getDatabase(authorization);
+	public void removeAuthorizedSender(CouchDbDatabaseAuthorization authorization, String sender) {
+		requireCouchDbDatabaseProvider();
+		SolarThingDatabase database = couchDbDatabaseProvider.getDatabase(authorization);
 		VersionedPacket<AuthorizationPacket> versionedPacket = queryAuthorizationPacket(database, sender);
 		Map<String, PermissionObject> originalSenderPermissions = versionedPacket.getPacket().getSenderPermissions();
 		if (!originalSenderPermissions.containsKey(sender)) {
@@ -125,7 +140,8 @@ public class SolarThingAdminService {
 		}
 	}
 	@GraphQLMutation
-	public void addAuthorizedSender(DatabaseAuthorization authorization, String sender, String publicKey, @GraphQLArgument(name = "allowReplace", defaultValue = "false") boolean allowReplace) {
+	public void addAuthorizedSender(CouchDbDatabaseAuthorization authorization, String sender, String publicKey, @GraphQLArgument(name = "allowReplace", defaultValue = "false") boolean allowReplace) {
+		requireCouchDbDatabaseProvider();
 		{
 			String invalidSenderReason = SenderUtil.getInvalidSenderNameReason(sender);
 			if (invalidSenderReason != null) {
@@ -139,7 +155,7 @@ public class SolarThingAdminService {
 		} catch (InvalidKeyException e) {
 			throw new IllegalArgumentException(e);
 		}
-		SolarThingDatabase database = databaseProvider.getDatabase(authorization);
+		SolarThingDatabase database = couchDbDatabaseProvider.getDatabase(authorization);
 		VersionedPacket<AuthorizationPacket> versionedPacket = queryAuthorizationPacket(database, sender);
 		Map<String, PermissionObject> originalSenderPermissions = versionedPacket.getPacket().getSenderPermissions();
 		if (!allowReplace && originalSenderPermissions.containsKey(sender)) {
@@ -157,7 +173,8 @@ public class SolarThingAdminService {
 	}
 	@GraphQLQuery(name = "systemStatus")
 	public DatabaseSystemStatus getSystemStatus() {
-		SolarThingDatabase database = databaseProvider.getDatabase(null);
+		requireCouchDbDatabaseProvider();
+		SolarThingDatabase database = couchDbDatabaseProvider.getDatabase(null);
 		return new SolarThingDatabaseSystemStatus(database);
 	}
 

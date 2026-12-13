@@ -6,7 +6,7 @@ import me.retrodaredevil.solarthing.config.databases.DatabaseSettings;
 import me.retrodaredevil.solarthing.config.databases.implementations.CouchDbDatabaseSettings;
 import me.retrodaredevil.solarthing.packets.collection.DefaultInstanceOptions;
 import me.retrodaredevil.solarthing.packets.instance.InstanceSourcePacket;
-import me.retrodaredevil.solarthing.util.JacksonUtil;
+import me.retrodaredevil.solarthing.server.ServerDatabaseSettings;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -44,14 +44,20 @@ public class CommonProvider {
 	}
 
 	@Bean
-	public CouchDbDatabaseSettings couchDbDatabaseSettings(
-			@Value("${solarthing.config.database}")
-			Path databaseFile
-	) {
-		LOGGER.debug("Database file: {}", databaseFile.toAbsolutePath());
-		LOGGER.debug("Working directory: {}", Path.of(".").toAbsolutePath());
+	public ServerDatabaseSettings serverDatabaseSettings(
+			@Value("${solarthing.config.database:#{null}}")
+			@Nullable Path databaseFile,
 
-		JsonMapper objectMapper = JacksonUtil.defaultMapperBuilder().registerSubtypes(
+			JsonMapper baseMapper
+	) {
+		// TODO allow non-CouchDB database configuration to exist here
+		LOGGER.debug("Working directory: {}", Path.of(".").toAbsolutePath());
+		if (databaseFile == null) {
+			throw new UnsupportedOperationException("TODO support PostgreSQL here somehow. Basically solarting.config.database is still required ;)");
+		}
+		LOGGER.debug("Database file: {}", databaseFile.toAbsolutePath());
+
+		JsonMapper objectMapper = baseMapper.rebuild().registerSubtypes(
 				DatabaseSettings.class,
 				CouchDbDatabaseSettings.class
 		).build();
@@ -61,7 +67,9 @@ public class CommonProvider {
 		if (!(databaseSettings instanceof CouchDbDatabaseSettings couchDbDatabaseSettings)) {
 			throw new UnsupportedOperationException("Only CouchDB is supported right now!");
 		}
-		return couchDbDatabaseSettings;
+		return new ServerDatabaseSettings.CouchDb(
+				couchDbDatabaseSettings
+		);
 	}
 
 }
