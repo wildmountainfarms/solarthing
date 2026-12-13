@@ -342,4 +342,6 @@ gradle-app.setting
 !/.idea/inspectionProfiles
 !/.idea/codeStyles
 !/.idea/runConfigurations
+!/.idea/fileTemplates
+!/.idea/codeInsightSettings.xml
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JavaProjectCodeInsightSettings">
+    <excluded-names>
+      <name>ch.qos.logback.classic.Logger</name>
+      <name>io.micrometer.common.lang.Nullable</name>
+      <name>jakarta.annotation.Nullable</name>
+      <name>java.awt.*</name>
+      <name>java.lang.System.Logger</name>
+      <name>java.util.logging.Logger</name>
+      <name>javax.sound.midi.Track</name>
+      <name>liquibase.logging.Logger</name>
+      <name>org.apache.catalina.core.ApplicationContext</name>
+      <name>org.apache.logging.log4j.Logger</name>
+      <name>org.jetbrains.annotations.Nullable</name>
+      <name>org.jetbrains.annotations.NotNull</name>
+      <name>org.checkerframework.*.List</name>
+      <name>org.checkerframework.checker.nullness.qual.Nullable</name>
+      <name>org.hibernate.mapping.List</name>
+      <name>org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Nullable</name>
+      <name>org.springframework.lang.Nullable</name>
+      <name>org.yaml.snakeyaml.internal.Logger</name>
+      <name>reactor.util.Logger</name>
+      <name>reactor.util.annotation.Nullable</name>
+    </excluded-names>
+  </component>
+</project>

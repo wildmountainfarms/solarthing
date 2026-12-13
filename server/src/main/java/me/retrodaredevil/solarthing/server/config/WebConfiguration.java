@@ -1,4 +1,4 @@
-package me.retrodaredevil.solarthing.server;
+package me.retrodaredevil.solarthing.server.config;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;

@@ -18,6 +18,20 @@ IntelliJ is the recommended IDE to use for developing SolarThing.
 [Run configurations](.idea/runConfigurations) are tracked in git,
 so a cloned `solarthing` repository opened in IntelliJ gives you access to run configurations designed for the project!
 
+#### Recommended IntelliJ setup
+
+Install plugins:
+* https://plugins.jetbrains.com/plugin/22807-spring-graphql
+
+Settings
+* Build, Execution, Deployment > Compiler
+    * Build Tools > Gradle > Gradle JVM
+        * Set to "Project SDK"
+* Most settings should be automatically populated with configuration from the `.idea` folder
+* Version Control > GitToolBox > Blame
+    * Enable "Show blame while debugging"
+* Editor > File and Code Templates
+    * Ensure that "Scheme" is set to "Project" and not "Default"
 
 ### Development in the `program` directory
 
@@ -32,9 +46,9 @@ which allows you to use any of the [program](./program) directory subdirectories
 
 ### Modules
 
-* [core](core) Contains the core set of code used by all other subprojects
-* [client](client) Contains code for the main SolarThing JAR
-* [server](server) Contains code for the Server SolarThing JAR
+* [core](./core) Contains the core set of code used by all other subprojects
+* [client](./client) Contains code for the main SolarThing JAR
+* [server](./server) Contains code for the Server SolarThing JAR
 
 ### Key classes
 
@@ -60,6 +74,7 @@ NullAway is used to enforce null-safety at compile-time.
 You can set your editor up with [Editor Config](https://www.editorconfig.org) to work with the [.editorconfig file](.editorconfig)
 * Use 1 tab for indentation
 * 2 tabs for a continuation indent
+* Note indentation style may differ for non-Java files (which is why using `.editorconfig` is important)
 
 ### Naming
 
@@ -82,7 +97,8 @@ OK to use `System.currentTimeMillis()` or `Instant.now()`.
 
 So:
 * Use `System.nanoTime()` for timeouts and timers that can work with relative time
-* Use `System.currentTimeMillis()` or `Instant.now()` if you need an absolute time
+* Use `InstantSource#instant()` or `Clock#instant()` if you need absolute time.
+  * Older code may use `System.currentTimeMillis()` or `Instant.now()`, but those should be migrated away from
 * Suffix your variable names. So instead of `long lastRunTimestamp`, it should be `long lastRunTimestampMillis` (for an epoch millisecond value)
 
 ### Styling
@@ -108,6 +124,7 @@ if( true ){ // NOT OK
 ### Misc conventions
 * Use `java.nio.file` rather than `java.io`.
 * Additions to `.gitignore` are encouraged! Please add custom additions to the end of the file.
+* If a Spring bean such as a `JsonMapper` or `Clock` is available (they are available) use the injected bean instead of creating your own instance.
 * In tests, prefer to create implementations of interfaces rather than mocking them. This applies especially for Spring beans!
   * Using Mockito is discouraged!
 
