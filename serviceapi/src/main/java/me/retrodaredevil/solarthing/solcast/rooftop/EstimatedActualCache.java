@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,12 +24,14 @@ public class EstimatedActualCache {
 	private final TreeSet<Node> simpleEstimatedActualSet = new TreeSet<>();
 	private final TreeSet<Node> forecastSet = new TreeSet<>();
 
+	private final InstantSource instantSource;
 	private final EstimatedActualRetriever retriever;
 
 	private @Nullable Long lastRequest = null;
 	private boolean freeToRequestPast = false;
 
-	public EstimatedActualCache(EstimatedActualRetriever retriever) {
+	public EstimatedActualCache(InstantSource instantSource, EstimatedActualRetriever retriever) {
+		this.instantSource = instantSource;
 		this.retriever = retriever;
 	}
 
@@ -46,7 +49,7 @@ public class EstimatedActualCache {
 		if (startPointMillis > endPointMillis) {
 			throw new IllegalArgumentException("start > end!! startPointMillis: " + startPointMillis + " endPointMillis: " + endPointMillis);
 		}
-		long now = System.currentTimeMillis();
+		long now = instantSource.millis();
 		if (now - DURATION_7_DAYS.toMillis() > endPointMillis) { // we can't get data more than 7 days in the past
 			return Collections.emptyList();
 		}
@@ -80,7 +83,7 @@ public class EstimatedActualCache {
 	}
 
 	public List<Forecast> getForecasts(long startPointMillis, long endPointMillis, boolean clamp) throws IOException {
-		long now = System.currentTimeMillis();
+		long now = instantSource.millis();
 		if (now + DURATION_7_DAYS.toMillis() < startPointMillis) { // we can't get data more than 7 days in the future
 			return Collections.emptyList();
 		}

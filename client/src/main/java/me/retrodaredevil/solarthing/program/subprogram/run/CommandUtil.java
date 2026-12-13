@@ -58,7 +58,7 @@ public class CommandUtil {
 								packetGroupReceiver,
 								new SecurityPacketReceiver.InstanceTargetPredicate(options.getSourceId(), options.getFragmentId()),
 								Collections.singleton(CommandOpenPacket.class),
-								System.currentTimeMillis(),
+								instantSource.millis(),
 								options.getFragmentId(),
 								options.getSourceId(),
 								database.getEventDatabase()
@@ -68,7 +68,7 @@ public class CommandUtil {
 						public void handle(PacketCollection packetCollection) throws PacketHandleException {
 							final List<StoredPacketGroup> packetGroups;
 							try {
-								packetGroups = database.getOpenDatabase().query(new MillisQueryBuilder().startKey(System.currentTimeMillis() - 5 * 60 * 1000).build());
+								packetGroups = database.getOpenDatabase().query(new MillisQueryBuilder().startKey(instantSource.millis() - 5 * 60 * 1000).build());
 							} catch (SolarThingDatabaseException e) {
 								throw new PacketHandleException("Failed to query open database", e);
 							}

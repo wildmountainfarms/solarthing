@@ -44,6 +44,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.*;
 
 import static java.util.Objects.requireNonNull;
@@ -69,12 +70,14 @@ public class CacheHandler {
 	@SuppressWarnings("FieldCanBeStatic") // This is not static because there may be a time when we want to customize this value per object
 	private final Duration duration = Duration.ofMinutes(15);
 
+	private final InstantSource instantSource;
 	private final ObjectMapper mapper;
 	private final DefaultInstanceOptions defaultInstanceOptions;
 	private final SolarThingDatabase database;
 	private final CouchDbDatabase cacheDatabase;
 
-	public CacheHandler(ObjectMapper mapper, DefaultInstanceOptions defaultInstanceOptions, CouchDbInstance couchDbInstance) {
+	public CacheHandler(InstantSource instantSource, ObjectMapper mapper, DefaultInstanceOptions defaultInstanceOptions, CouchDbInstance couchDbInstance) {
+		this.instantSource = instantSource;
 		this.mapper = mapper;
 		this.defaultInstanceOptions = defaultInstanceOptions;
 		database = CouchDbSolarThingDatabase.create(couchDbInstance);
@@ -95,7 +98,7 @@ public class CacheHandler {
 		return Instant.ofEpochMilli(getPeriodNumber(dateMillis) * duration.toMillis());
 	}
 	public long getMaxPeriodNumber() {
-		long currentPeriodNumber = getPeriodNumber(System.currentTimeMillis());
+		long currentPeriodNumber = getPeriodNumber(instantSource.millis());
 		return currentPeriodNumber - 2; // We cannot get data from the current period, and we cannot get data from the previous period
 	}
 	public <T extends CacheDataPacket> List<T> getCachesFromDateMillis(TypeReference<T> typeReference, String cacheName, String sourceId, long startMillis, long endMillis) {

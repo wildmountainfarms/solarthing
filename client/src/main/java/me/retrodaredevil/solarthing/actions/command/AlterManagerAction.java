@@ -128,7 +128,7 @@ public class AlterManagerAction extends SimpleAction {
 	@Override
 	protected void onStart() {
 		super.onStart();
-		listenStartTime = System.currentTimeMillis();
+		listenStartTime = clock.millis();
 	}
 
 	@Override
@@ -188,7 +188,7 @@ public class AlterManagerAction extends SimpleAction {
 
 	private void receivePacketWithIntegrity(String sender, TargetPacketGroup packetGroup) {
 		LOGGER.debug("Sender: " + sender + " is authorized and sent a packet targeting no fragments, so we will see if we want to handle anything from it.");
-		long now = System.currentTimeMillis();
+		long now = clock.millis();
 		List<StoredAlterPacket> storedAlterPacketsToUpload = new ArrayList<>();
 		List<DeleteAlterPacket> deleteAlterPackets = new ArrayList<>();
 		for (Packet packet : packetGroup.getPackets()) {

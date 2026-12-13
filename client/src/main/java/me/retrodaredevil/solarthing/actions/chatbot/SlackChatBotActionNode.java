@@ -6,6 +6,7 @@ import com.slack.api.util.http.SlackHttpClient;
 import me.retrodaredevil.action.Action;
 import me.retrodaredevil.action.node.ActionNode;
 import me.retrodaredevil.action.node.environment.ActionEnvironment;
+import me.retrodaredevil.action.node.environment.ClockEnvironment;
 import me.retrodaredevil.solarthing.AlterPacketsProvider;
 import me.retrodaredevil.solarthing.FragmentedPacketGroupProvider;
 import me.retrodaredevil.solarthing.actions.environment.AlterPacketsEnvironment;
@@ -13,7 +14,6 @@ import me.retrodaredevil.solarthing.actions.environment.EventDatabaseCacheEnviro
 import me.retrodaredevil.solarthing.actions.environment.LatestFragmentedPacketGroupEnvironment;
 import me.retrodaredevil.solarthing.actions.environment.SolarThingDatabaseEnvironment;
 import me.retrodaredevil.solarthing.actions.environment.SourceIdEnvironment;
-import me.retrodaredevil.action.node.environment.ClockEnvironment;
 import me.retrodaredevil.solarthing.chatbot.*;
 import me.retrodaredevil.solarthing.commands.util.CommandManager;
 import me.retrodaredevil.solarthing.database.SolarThingDatabase;
@@ -26,7 +26,6 @@ import org.jspecify.annotations.NullMarked;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +86,6 @@ public class SlackChatBotActionNode implements ActionNode {
 		SolarThingDatabase database = solarThingDatabaseEnvironment.getSolarThingDatabase();
 		String sourceId = sourceIdEnvironment.getSourceId();
 		Clock clock = clockEnvironment.clock();
-		ZoneId zoneId = clock.getZone();
 		ResourceManager<? extends DatabaseCache> eventDatabaseCacheManager = eventDatabaseCacheEnvironment.getEventDatabaseCacheManager();
 
 
@@ -105,7 +103,7 @@ public class SlackChatBotActionNode implements ActionNode {
 				slack,
 				new HelpChatBotHandler(
 						new ChatBotHandlerMultiplexer(Arrays.asList(
-								new StaleMessageHandler(), // note: this isn't applied to "help" commands
+								new StaleMessageHandler(clock), // note: this isn't applied to "help" commands
 								new ScheduleCommandChatBotHandler(commandHelper, database, sourceId, clock),
 								new CancelCommandChatBotHandler(commandHelper, database, sourceId, clock, alterPacketsProvider),
 								new FlagCommandChatBotHandler(commandHelper, database, sourceId, clock, alterPacketsProvider),

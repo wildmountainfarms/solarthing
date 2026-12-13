@@ -66,7 +66,7 @@ public class GraphQLProvider {
 		ZoneId zoneId = clock.getZone();
 		return GraphQLJacksonConfiguration.schemaGenerator(objectMapper)
 				.withBasePackages("me.retrodaredevil.solarthing")
-				.withOperationsFromSingleton(new SolarThingGraphQLService(simpleQueryHandler))
+				.withOperationsFromSingleton(new SolarThingGraphQLService(clock, simpleQueryHandler))
 				.withOperationsFromSingleton(new SolarThingGraphQLDailyService(simpleQueryHandler, zoneId, cacheController))
 				.withOperationsFromSingleton(new SolarThingGraphQLBatteryRecordService(simpleQueryHandler, cacheController))
 				.withOperationsFromSingleton(new SolarThingGraphQLLongTermService(cacheController, zoneId))

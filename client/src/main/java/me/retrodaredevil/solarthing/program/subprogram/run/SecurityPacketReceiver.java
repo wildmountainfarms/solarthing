@@ -156,7 +156,7 @@ public class SecurityPacketReceiver {
 
 	public void receivePacketGroups(List<StoredPacketGroup> packetGroups) {
 		LOGGER.debug("received packets! size: " + packetGroups.size());
-		long minTime = System.currentTimeMillis() - 5 * 60 * 1000; // last 5 minutes allowed
+		long minTime = instantSource.millis() - 5 * 60 * 1000; // last 5 minutes allowed
 		processed.headSet(new DateMillisStoredIdentifier(minTime), false).clear(); // Remove data that we don't need to look at anymore
 		// We don't have a max time. If someone uploads a packet with a future date millis, then it will get handled immediately, then never again.
 		//   The only downside to this is that if the program restarts, there's the possibility of that command being processed again because it might be picked up by a query.
@@ -293,7 +293,7 @@ public class SecurityPacketReceiver {
 			return null;
 		}
 		Long lastCommand = senderLastCommandMap.get(sender);
-		long currentTime = System.currentTimeMillis();
+		long currentTime = instantSource.millis();
 		if(dateMillis > currentTime + FUTURE_GRACE_PERIOD.toMillis()) {
 			LOGGER.warn(SolarThingConstants.SUMMARY_MARKER, "Message from " + sender + " is from the future??? dateMillis: " + dateMillis + " currentTime: " + currentTime);
 			senderLastCommandMap.put(sender, dateMillis); // put this here anyway so it can't be used later

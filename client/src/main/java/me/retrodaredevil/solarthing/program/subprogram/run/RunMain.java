@@ -113,7 +113,7 @@ public class RunMain {
 			} else if(programType == ProgramType.ROVER_SETUP){
 				return RoverMain.connectRoverSetup((RoverSetupProgramOptions) options, commandOptions.isValidate());
 			} else if(programType == ProgramType.PVOUTPUT_UPLOAD){
-				return PVOutputUploadMain.startPVOutputUpload((PVOutputUploadProgramOptions) options, commandOptions, commandOptions.isValidate());
+				return PVOutputUploadMain.startPVOutputUpload(instantSource, (PVOutputUploadProgramOptions) options, commandOptions, commandOptions.isValidate());
 			} else if(programType == ProgramType.REQUEST) {
 				return RequestMain.startRequestProgram(instantSource, (RequestProgramOptions) options, commandOptions.isValidate());
 			} else if(programType == ProgramType.AUTOMATION) {

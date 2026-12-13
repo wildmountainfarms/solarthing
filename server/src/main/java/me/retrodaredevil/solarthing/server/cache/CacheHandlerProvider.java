@@ -11,11 +11,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.InstantSource;
+
 @Configuration
 @NullMarked
 public class CacheHandlerProvider {
 	@Bean
 	public @Nullable CacheHandler cacheHandler(
+			InstantSource instantSource,
 			DefaultInstanceOptions defaultInstanceOptions,
 			ServerDatabaseSettings serverDatabaseSettings,
 			ObjectMapper objectMapper
@@ -24,7 +27,7 @@ public class CacheHandlerProvider {
 			case ServerDatabaseSettings.CouchDb couchDb -> {
 				CouchDbDatabaseSettings couchDbDatabaseSettings = couchDb.couchDbDatabaseSettings();
 				CouchDbInstance instance = CouchDbUtil.createInstance(couchDbDatabaseSettings.getCouchProperties(), couchDbDatabaseSettings.getOkHttpProperties());
-				yield new CacheHandler(objectMapper, defaultInstanceOptions, instance);
+				yield new CacheHandler(instantSource, objectMapper, defaultInstanceOptions, instance);
 			}
 		};
 	}

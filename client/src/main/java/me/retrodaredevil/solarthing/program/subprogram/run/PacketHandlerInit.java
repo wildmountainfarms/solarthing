@@ -119,7 +119,7 @@ public class PacketHandlerInit {
 											? new ConstantMeasurementPacketPointCreator(uniqueStatusName)
 											: DocumentedMeasurementPacketPointCreator.INSTANCE
 									),
-									new FrequentRetentionPolicyGetter(new FrequentHandler<>(settings.getFrequentStatusRetentionPolicyList()))
+									new FrequentRetentionPolicyGetter(clock, new FrequentHandler<>(settings.getFrequentStatusRetentionPolicyList()))
 							))),
 							statusFrequencySettings
 					));

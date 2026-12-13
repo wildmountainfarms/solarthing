@@ -89,6 +89,16 @@ Exceptions:
 
 Although it may be ideal to be able and go back to "correct" these historical decisions to allow for better consistency, changing them would result in confusion and more inconsistencies.
 
+### Clock, time, and timezones
+
+* If timestamp retrieval and timezone information is needed, pass a `Clock`
+* If only timestamp retrieval is needed, pass an `InstantSource`
+* If only timezone information is needed, pass a `ZoneId`
+
+If you see a `Clock` somewhere, you may assume that its timezone is configured the same as the configuration specifies (in the case of SolarThing Client program).
+Currently, SolarThing Server is configured to use the system timezone, but that could change at anytime, so a `ZoneId` or `Clock` you are given should be considered the source of truth.
+Additionally, a `InstantSource`/`Clock` can be considered the source of truth for getting a timestamp.
+
 ### Timer/Timeout Conventions
 The SolarThing codebase has to deal with timers and timeouts. If you just need a timeout (ex: do something after 5 seconds),
 use `System.nanoTime()`. `System.nanoTime()` will not jump around if the clock of the system is changed, so by using this

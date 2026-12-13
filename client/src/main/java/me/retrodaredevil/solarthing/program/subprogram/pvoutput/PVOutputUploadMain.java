@@ -44,7 +44,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -65,10 +67,11 @@ public class PVOutputUploadMain {
 
 
 	@SuppressWarnings({"SameReturnValue"})
-	public static int startPVOutputUpload(PVOutputUploadProgramOptions options, CommandOptions commandOptions, boolean isValidate){
+	public static int startPVOutputUpload(InstantSource instantSource, PVOutputUploadProgramOptions options, CommandOptions commandOptions, boolean isValidate){
 
 		LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Starting PV Output upload program");
 		ZoneId zoneId = options.getZoneId();
+		Clock clock = instantSource.withZone(zoneId);
 		LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Using time zone: {}", zoneId.getDisplayName(TextStyle.FULL, Locale.US)); // Use US local since I (retrodaredevil) am the one debugging
 		LOGGER.info("Using default instance options: " + options.getDefaultInstanceOptions());
 		DatabaseConfig databaseConfig = ConfigUtil.readDatabaseConfig(options.getDatabaseFilePath());
@@ -121,7 +124,7 @@ public class PVOutputUploadMain {
 			return 0;
 		}
 		analyticsManager.sendStartUp(ProgramType.PVOUTPUT_UPLOAD);
-		return startRealTimeProgram(options, database, handler, service, options.getZoneId());
+		return startRealTimeProgram(clock, options, database, handler, service);
 	}
 	@SuppressWarnings("CatchAndPrintStackTrace")
 	private static int startRangeUpload(
@@ -239,8 +242,9 @@ public class PVOutputUploadMain {
 	}
 
 	private static int startRealTimeProgram(
+			Clock clock,
 			PVOutputUploadProgramOptions options, SolarThingDatabase database,
-			PVOutputHandler handler, PVOutputService service, ZoneId zoneId
+			PVOutputHandler handler, PVOutputService service
 	) {
 		if (options.isJoinTeams()) {
 			LOGGER.info("Going to join SolarThing team...");
@@ -283,9 +287,9 @@ public class PVOutputUploadMain {
 		}
 		while(!Thread.currentThread().isInterrupted()){
 			LOGGER.debug("Going to do stuff now.");
-			long now = System.currentTimeMillis();
-			SimpleDate today = SimpleDate.fromDateMillis(now, zoneId);
-			long dayStartTimeMillis = today.getDayStartDateMillis(zoneId);
+			long now = clock.millis();
+			SimpleDate today = SimpleDate.fromDateMillis(now, clock.getZone());
+			long dayStartTimeMillis = today.getDayStartDateMillis(clock.getZone());
 			List<? extends PacketGroup> rawPacketGroups = null;
 			try {
 				rawPacketGroups = database.getStatusDatabase().query(new MillisQueryBuilder()

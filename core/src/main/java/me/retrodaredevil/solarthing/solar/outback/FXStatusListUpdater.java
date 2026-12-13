@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.InstantSource;
 import java.util.*;
 
 import static java.util.Objects.requireNonNull;
@@ -33,18 +34,20 @@ import static java.util.Objects.requireNonNull;
 public class FXStatusListUpdater implements PacketListReceiver {
 	private static final Logger LOGGER = LoggerFactory.getLogger(FXStatusListUpdater.class);
 
+	private final InstantSource instantSource;
 	private final TimeIdentifier timeIdentifier;
 
 	private final Map<Identifier, FXListUpdater> fxMap = new HashMap<>();
 	private @Nullable Long lastTimeId = null;
 
-	public FXStatusListUpdater(TimeIdentifier timeIdentifier) {
+	public FXStatusListUpdater(InstantSource instantSource, TimeIdentifier timeIdentifier) {
+		this.instantSource = requireNonNull(instantSource);
 		this.timeIdentifier = requireNonNull(timeIdentifier);
 	}
 
 	@Override
 	public void receive(List<Packet> packets) {
-		long now = System.currentTimeMillis();
+		long now = instantSource.millis();
 
 		long timeId = timeIdentifier.getTimeId(now);
 		final Long lastTimeId = this.lastTimeId;

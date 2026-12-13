@@ -82,7 +82,7 @@ public class OutbackMateMain {
 					OutbackDuplicatePacketRemover.INSTANCE,
 					new FXEventUpdaterListReceiver(bundle.getEventHandler().getPacketListReceiverAccepter(), options.getFXWarningIgnoreMap()),
 					new MXEventUpdaterListReceiver(bundle.getEventHandler().getPacketListReceiverAccepter()),
-					new FXStatusListUpdater(new DailyIdentifier(options.getZoneId()))
+					new FXStatusListUpdater(instantSource, new DailyIdentifier(options.getZoneId()))
 			));
 			List<EnvironmentUpdater> environmentUpdaters = new ArrayList<>();
 
@@ -126,6 +126,7 @@ public class OutbackMateMain {
 							Duration.ofMillis(250),
 							new PacketListReceiverMultiplexer(packetListReceiverList),
 							new MateCommandSender(
+									instantSource,
 									new CommandProviderMultiplexer<>(commandProviders), // if commands aren't allowed, commandProviders will be empty, so this will do nothing
 									ioBundle.getOutputStream(),
 									ALLOWED_COMMANDS,

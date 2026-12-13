@@ -52,6 +52,7 @@ import me.retrodaredevil.solarthing.type.closed.meta.TargetedMetaPacketType;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -64,9 +65,11 @@ import static me.retrodaredevil.solarthing.server.graphql.service.SchemaConstant
 @NullMarked
 public class SolarThingGraphQLService {
 
+	private final InstantSource instantSource;
 	private final SimpleQueryHandler simpleQueryHandler;
 
-	public SolarThingGraphQLService(SimpleQueryHandler simpleQueryHandler) {
+	public SolarThingGraphQLService(InstantSource instantSource, SimpleQueryHandler simpleQueryHandler) {
+		this.instantSource = instantSource;
 		this.simpleQueryHandler = simpleQueryHandler;
 	}
 
@@ -101,7 +104,7 @@ public class SolarThingGraphQLService {
 			@GraphQLArgument(name = "sourceId", description = DESCRIPTION_OPTIONAL_SOURCE) @Nullable String sourceId,
 			@GraphQLArgument(name = "fragmentId", description = DESCRIPTION_OPTIONAL_FRAGMENT_ID) @Nullable Integer fragmentId,
 			@GraphQLArgument(name = "reversed", defaultValue = "false", description = "If set to true, the returned list will be reversed. Useful to set to true if you want the very latest packet to be first.") boolean reversed) {
-		return queryStatusLast(System.currentTimeMillis(), sourceId, fragmentId, reversed);
+		return queryStatusLast(instantSource.millis(), sourceId, fragmentId, reversed);
 	}
 
 	@GraphQLQuery(description = "Query the latest collection of status packets on or before the 'to' timestamp.")

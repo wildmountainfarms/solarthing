@@ -5,20 +5,24 @@ import me.retrodaredevil.solarthing.util.frequency.FrequentObject;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.time.InstantSource;
+
 @NullMarked
 public class FrequentRetentionPolicyGetter implements RetentionPolicyGetter {
+	private final InstantSource instantSource;
 	private final FrequentHandler<RetentionPolicySetting> handler;
 
 	private @Nullable Long startMillis = null;
 	private double lastProgress = 0;
 
-	public FrequentRetentionPolicyGetter(FrequentHandler<RetentionPolicySetting> handler) {
+	public FrequentRetentionPolicyGetter(InstantSource instantSource, FrequentHandler<RetentionPolicySetting> handler) {
+		this.instantSource = instantSource;
 		this.handler = handler;
 	}
 
 	@Override
 	public @Nullable RetentionPolicySetting getRetentionPolicySetting() {
-		long now = System.currentTimeMillis();
+		long now = instantSource.millis();
 		Long startMillis = this.startMillis;
 		if(startMillis == null){
 			startMillis = now;

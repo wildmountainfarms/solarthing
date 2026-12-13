@@ -12,6 +12,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Collection;
 
 import static java.util.Objects.requireNonNull;
@@ -19,12 +21,14 @@ import static java.util.Objects.requireNonNull;
 @NullMarked
 public class MateCommandSender implements OnDataReceive {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MateCommandSender.class);
+	private final InstantSource instantSource;
 	private final CommandProvider<MateCommand> commandProvider;
 	private final OutputStream outputStream;
 	private final Collection<MateCommand> allowedCommands;
 	private final OnCommandExecute<MateCommand> onCommandExecute;
 
-	public MateCommandSender(CommandProvider<MateCommand> commandProvider, OutputStream outputStream, Collection<MateCommand> allowedCommands, OnCommandExecute<MateCommand> onCommandExecute) {
+	public MateCommandSender(InstantSource instantSource, CommandProvider<MateCommand> commandProvider, OutputStream outputStream, Collection<MateCommand> allowedCommands, OnCommandExecute<MateCommand> onCommandExecute) {
+		this.instantSource = instantSource;
 		this.commandProvider = requireNonNull(commandProvider);
 		this.outputStream = requireNonNull(outputStream);
 		this.allowedCommands = requireNonNull(allowedCommands);
@@ -59,7 +63,8 @@ public class MateCommandSender implements OnDataReceive {
 					LOGGER.warn(SolarThingConstants.SUMMARY_MARKER, "Unable to send command: " + command, e);
 					return;
 				}
-				LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Sent command: " + command + " at " + System.currentTimeMillis());
+				Instant now = instantSource.instant();
+				LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Sent command: " + command + " at " + now + " (" + now.toEpochMilli() + ")");
 				onCommandExecute.onCommandExecute(sourcedCommand);
 			}
 		} else if (firstData) {

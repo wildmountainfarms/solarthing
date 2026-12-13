@@ -62,7 +62,7 @@ public class SolarThingGraphQLSolcastService {
 			SolcastService service = retrofit.create(SolcastService.class);
 			sourceHandlerMap.put(sourceId, new SolcastHandler(
 					service,
-					new EstimatedActualCache(EstimatedActualRetriever.createRooftop(service, entry.getResourceId())),
+					new EstimatedActualCache(clock, EstimatedActualRetriever.createRooftop(service, entry.getResourceId())),
 					sourceId
 			));
 			LOGGER.debug("For source: " + sourceId + " using solcast resource ID: " + entry.getResourceId());
