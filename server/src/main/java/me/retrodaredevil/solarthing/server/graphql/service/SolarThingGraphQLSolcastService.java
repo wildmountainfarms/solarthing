@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import retrofit2.Retrofit;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -42,11 +43,11 @@ public class SolarThingGraphQLSolcastService {
 	 */
 
 	private final Map<String, SolcastHandler> sourceHandlerMap;
-	private final ZoneId zoneId;
+	private final Clock clock;
 	private final @Nullable CacheController cacheController;
 
-	public SolarThingGraphQLSolcastService(SolcastConfig solcastConfig, ZoneId zoneId, @Nullable CacheController cacheController) {
-		this.zoneId = zoneId;
+	public SolarThingGraphQLSolcastService(SolcastConfig solcastConfig, Clock clock, @Nullable CacheController cacheController) {
+		this.clock = clock;
 		this.cacheController = cacheController;
 
 		sourceHandlerMap = new HashMap<>();
@@ -79,7 +80,7 @@ public class SolarThingGraphQLSolcastService {
 			// This seemed fine at first, but the graphql-datasource doesn't like it when it cannot find the full data path, and returning null here prevents the full path from being visible
 			return null;
 		}
-		return new SolarThingSolcastQuery(handler, from, to, zoneId);
+		return new SolarThingSolcastQuery(handler, from, to, clock);
 	}
 	@GraphQLQuery
 	public @Nullable SolarThingSolcastDayQuery querySolcastDay(
@@ -89,19 +90,19 @@ public class SolarThingGraphQLSolcastService {
 		if (handler == null) {
 			return null;
 		}
-		return new SolarThingSolcastDayQuery(handler, to, zoneId, cacheController);
+		return new SolarThingSolcastDayQuery(handler, to, clock, cacheController);
 	}
 	public static class SolarThingSolcastQuery {
 		private final SolcastHandler handler;
 		private final long from;
 		private final long to;
-		private final ZoneId zoneId;
+		private final Clock clock;
 
-		public SolarThingSolcastQuery(SolcastHandler handler, long from, long to, ZoneId zoneId) {
+		public SolarThingSolcastQuery(SolcastHandler handler, long from, long to, Clock clock) {
 			this.handler = requireNonNull(handler);
 			this.from = from;
 			this.to = to;
-			this.zoneId = requireNonNull(zoneId);
+			this.clock = requireNonNull(clock);
 		}
 
 		@GraphQLQuery
@@ -110,7 +111,7 @@ public class SolarThingGraphQLSolcastService {
 		}
 		@GraphQLQuery
 		public List<Forecast> queryForecasts(@GraphQLArgument(name = "includePast", defaultValue = "false") boolean includePast) throws IOException {
-			long now = System.currentTimeMillis();
+			long now = clock.millis();
 			if (!includePast && to < now) {
 				return Collections.emptyList(); // they don't want past data, but their constants are for past data
 			}
@@ -119,6 +120,7 @@ public class SolarThingGraphQLSolcastService {
 		}
 		@GraphQLQuery
 		public List<DailyEnergy> queryDailyEnergyEstimates() throws IOException {
+			ZoneId zoneId = clock.getZone();
 			LocalDate startDate = Instant.ofEpochMilli(from).atZone(zoneId).toLocalDate();
 			LocalDate endDate = Instant.ofEpochMilli(to).atZone(zoneId).toLocalDate();
 			// Note that this call to getEstimatedActuals() has a good chance of requesting past data depending on what startDate is.
@@ -163,13 +165,13 @@ public class SolarThingGraphQLSolcastService {
 	public static class SolarThingSolcastDayQuery {
 		private final SolcastHandler handler;
 		private final long to;
-		private final ZoneId zoneId;
+		private final Clock clock;
 		private final @Nullable CacheController cacheController;
 
-		public SolarThingSolcastDayQuery(SolcastHandler handler, long to, ZoneId zoneId, @Nullable CacheController cacheController) {
+		public SolarThingSolcastDayQuery(SolcastHandler handler, long to, Clock clock, @Nullable CacheController cacheController) {
 			this.handler = requireNonNull(handler);
 			this.to = to;
-			this.zoneId = requireNonNull(zoneId);
+			this.clock = requireNonNull(clock);
 			this.cacheController = cacheController;
 		}
 		@GraphQLQuery(description = "Queries the kWh generation estimate for a certain day. offset of 0 is today, 1 is tomorrow, -1 is yesterday")
@@ -178,7 +180,8 @@ public class SolarThingGraphQLSolcastService {
 			This is the query the WMF's Grafana uses frequently.
 			If the cacheController is not null, past data will be retrieved from the cache, rather than from Solcast.
 			 */
-			Instant now = Instant.now();
+			Instant now = clock.instant();
+			ZoneId zoneId = clock.getZone();
 			LocalDate today = now.atZone(zoneId).toLocalDate();
 			LocalDate date = Instant.ofEpochMilli(to).atZone(zoneId).toLocalDate().plusDays(offsetDays);
 			long start = date.atStartOfDay(zoneId).toInstant().toEpochMilli();

@@ -39,6 +39,7 @@ import org.slf4j.LoggerFactory;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.*;
@@ -60,19 +61,20 @@ public class OutbackMateMain {
 		AnalyticsManager analyticsManager = new AnalyticsManager(options.isAnalyticsEnabled());
 		LOGGER.debug("IO Bundle File: " + options.getIOBundleFilePath());
 		IOConfig ioConfig = ConfigUtil.parseIOConfig(options.getIOBundleFilePath(), OutbackConstants.MATE_CONFIG);
+		Clock clock = instantSource.withZone(options.getZoneId());
 		try(ReloadableIOBundle ioBundle = new ReloadableIOBundle(ioConfig::createIOBundle)) {
 
 			// Note this is very similar to code in RequestMain and could eventually be refactored
 			EnvironmentUpdater[] environmentUpdaterReference = new EnvironmentUpdater[1];
 			PacketHandlerInit.Result handlersResult = PacketHandlerInit.initHandlers(
-					instantSource,
+					clock,
 					options,
 					() -> environmentUpdaterReference[0],
 					Collections.singleton(new MateAnalyticsHandler(analyticsManager))
 			);
 			PacketListReceiverHandlerBundle bundle = handlersResult.getBundle();
 			List<DataRequesterResult> dataRequesterResults = options.getDataRequesterList().stream()
-					.map(dataRequester -> dataRequester.create(new RequestObject(bundle.getEventHandler().getPacketListReceiverAccepter())))
+					.map(dataRequester -> dataRequester.create(new RequestObject(bundle.getEventHandler().getPacketListReceiverAccepter(), clock)))
 					.toList();
 
 

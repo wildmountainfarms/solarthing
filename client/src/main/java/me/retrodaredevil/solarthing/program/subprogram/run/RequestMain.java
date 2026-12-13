@@ -22,6 +22,7 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -42,16 +43,17 @@ public class RequestMain {
 
 	private static int startRequestProgram(InstantSource instantSource, RequestProgramOptions options, boolean isValidate, AnalyticsManager analyticsManager, Duration period, Duration minimumWait) throws Exception {
 		// Note this is very similar to code in OutbackMateMain and could eventually be refactored
+		Clock clock = instantSource.withZone(options.getZoneId());
 		EnvironmentUpdater[] environmentUpdaterReference = new EnvironmentUpdater[1];
 		PacketHandlerInit.Result handlersResult = PacketHandlerInit.initHandlers(
-				instantSource,
+				clock,
 				options,
 				() -> environmentUpdaterReference[0],
 				Collections.singleton(new RoverAnalyticsHandler(analyticsManager))
 		);
 		PacketListReceiverHandlerBundle bundle = handlersResult.getBundle();
 		List<DataRequesterResult> dataRequesterResults = options.getDataRequesterList().stream()
-				.map(dataRequester -> dataRequester.create(new RequestObject(bundle.getEventHandler().getPacketListReceiverAccepter())))
+				.map(dataRequester -> dataRequester.create(new RequestObject(bundle.getEventHandler().getPacketListReceiverAccepter(), clock)))
 				.toList();
 
 		List<PacketListReceiver> packetListReceiverList = new ArrayList<>();

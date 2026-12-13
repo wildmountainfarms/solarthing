@@ -21,6 +21,7 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,7 +39,7 @@ public class CommandUtil {
 	 * @param options The options object
 	 * @return A list of packet handlers that, when called, will possibly download commands and then forward those commands to {@code packetGroupReceiver}
 	 */
-	public static List<PacketHandler> getCommandRequesterHandlerList(List<DatabaseConfig> databaseConfigs, PacketGroupReceiver packetGroupReceiver, PacketHandlingOption options) {
+	public static List<PacketHandler> getCommandRequesterHandlerList(InstantSource instantSource, List<DatabaseConfig> databaseConfigs, PacketGroupReceiver packetGroupReceiver, PacketHandlingOption options) {
 		final List<PacketHandler> commandRequesterHandlerList = new ArrayList<>(); // Handlers to request and get new commands to send (This may block the current thread). (This doesn't actually handle packets)
 		for(DatabaseConfig config : databaseConfigs){
 			if(CouchDbDatabaseSettings.TYPE.equals(config.getType())){
@@ -52,6 +53,7 @@ public class CommandUtil {
 					LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Commands will be downloaded from database: " + settings);
 					PacketHandler packetHandler = new PacketHandler() {
 						private final SecurityPacketReceiver securityPacketReceiver = new SecurityPacketReceiver(
+								instantSource,
 								DatabaseDocumentKeyMap.createFromDatabase(database),
 								packetGroupReceiver,
 								new SecurityPacketReceiver.InstanceTargetPredicate(options.getSourceId(), options.getFragmentId()),

@@ -29,9 +29,9 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -59,16 +59,16 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 	private final ChatBotCommandHelper commandHelper;
 	private final SolarThingDatabase database;
 	private final String sourceId;
-	private final ZoneId zoneId;
+	private final Clock clock;
 	private final AlterPacketsProvider alterPacketsProvider;
 
 	private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
-	public FlagCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, ZoneId zoneId, AlterPacketsProvider alterPacketsProvider) {
+	public FlagCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, Clock clock, AlterPacketsProvider alterPacketsProvider) {
 		this.commandHelper = commandHelper;
 		this.database = database;
 		this.sourceId = sourceId;
-		this.zoneId = zoneId;
+		this.clock = clock;
 		this.alterPacketsProvider = alterPacketsProvider;
 	}
 
@@ -131,11 +131,11 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 				.collect(Collectors.toList());
 	}
 	private void uploadPacket(CommandOpenPacket commandOpenPacket, Consumer<Boolean> onSendComplete) {
-		PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, zoneId, null, commandOpenPacket, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
+		PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, clock.getZone(), null, commandOpenPacket, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
 
 		// TODO We should check if the flag being requested is already active.
 		executorService.execute(() -> {
-			PacketCollection packetCollection = creator.create(Instant.now());
+			PacketCollection packetCollection = creator.create(clock.instant());
 			boolean success = false;
 			try {
 				database.getOpenDatabase().uploadPacketCollection(packetCollection, null);
@@ -147,7 +147,7 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 		});
 	}
 	private void setFlag(MessageSender messageSender, String flagName, @Nullable Duration duration) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		TimeRange timeRange = TimeRange.create(now, duration == null ? null : now.plus(duration));
 		FlagData data = new FlagData(flagName, new TimeRangeActivePeriod(timeRange));
 		RequestFlagPacket requestFlagPacket = new ImmutableRequestFlagPacket(data);
@@ -164,7 +164,7 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 	}
 	private boolean requestDeleteAlter(Instant now, VersionedPacket<StoredAlterPacket> packetToRequestDeleteFor) {
 		DeleteAlterPacket deleteAlterPacket = new ImmutableDeleteAlterPacket(packetToRequestDeleteFor.getPacket().getDbId(), packetToRequestDeleteFor.getUpdateToken());
-		PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, zoneId, null, deleteAlterPacket, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
+		PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, clock.getZone(), null, deleteAlterPacket, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
 		PacketCollection packetCollection = creator.create(now);
 		try {
 			database.getOpenDatabase().uploadPacketCollection(packetCollection, null);
@@ -180,7 +180,7 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 			messageSender.sendMessage("Could not get flags. Please try again.");
 			return;
 		}
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		if (packets.isEmpty()) {
 			messageSender.sendMessage("Flag: '" + flagName + "' is not set!");
 			return;
@@ -230,7 +230,7 @@ public class FlagCommandChatBotHandler implements ChatBotHandler {
 			messageSender.sendMessage("Flag alias with flag name: '" + flagName + "' does not exist!");
 			return;
 		}
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		// We use a for loop because it's possible to add multiple aliases for a given command name,
 		//   and we'll just delete all of them
 		for (VersionedPacket<StoredAlterPacket> packetToRequestDeleteFor : packets) {

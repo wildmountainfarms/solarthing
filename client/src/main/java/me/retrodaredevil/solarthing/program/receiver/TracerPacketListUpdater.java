@@ -35,6 +35,7 @@ public class TracerPacketListUpdater implements PacketListReceiver {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TracerPacketListUpdater.class);
 	private static final ObjectMapper MAPPER = JacksonUtil.defaultMapper();
 
+	private final InstantSource instantSource;
 	private final int number;
 	private final TracerReadTable read;
 	private final TracerWriteTable write;
@@ -43,7 +44,8 @@ public class TracerPacketListUpdater implements PacketListReceiver {
 	/** Set to true if we queue up {@link TracerBatteryConfigBuilder} fields before writing them */
 	private final boolean connectionHandlerHasFlushLogic;
 
-	public TracerPacketListUpdater(int number, TracerReadTable read, TracerWriteTable write, @Nullable TracerClockOptions tracerClockOptions, @Nullable ConnectionHandler connectionHandler, boolean connectionHandlerHasFlushLogic) {
+	public TracerPacketListUpdater(InstantSource instantSource, int number, TracerReadTable read, TracerWriteTable write, @Nullable TracerClockOptions tracerClockOptions, @Nullable ConnectionHandler connectionHandler, boolean connectionHandlerHasFlushLogic) {
+		this.instantSource = requireNonNull(instantSource);
 		this.number = number;
 		this.read = requireNonNull(read);
 		this.write = requireNonNull(write);
@@ -63,10 +65,10 @@ public class TracerPacketListUpdater implements PacketListReceiver {
 			final LocalDateTime desiredTime;
 			ZoneOffset zoneOffset = tracerClockOptions.getZoneOffset();
 			if (zoneOffset != null) {
-				desiredTime = Instant.now().atOffset(zoneOffset).toLocalDateTime();
+				desiredTime = instantSource.instant().atOffset(zoneOffset).toLocalDateTime();
 			} else {
 				ZoneId zone = tracerClockOptions.getZoneId() != null ? tracerClockOptions.getZoneId() : ZoneId.systemDefault();
-				desiredTime = Instant.now().atZone(zone).toLocalDateTime();
+				desiredTime = instantSource.instant().atZone(zone).toLocalDateTime();
 			}
 			if (Duration.between(currentTime, desiredTime).abs().compareTo(tracerClockOptions.getDurationThreshold()) > 0) {
 				// Logging both as summary is important because we want to be able to see the time in the summary logs

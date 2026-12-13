@@ -43,6 +43,7 @@ import javax.crypto.NoSuchPaddingException;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -55,6 +56,7 @@ public class SecurityPacketReceiver {
 	private static final Duration FUTURE_GRACE_PERIOD = Duration.ofSeconds(60);
 
 
+	private final InstantSource instantSource;
 	private final PublicKeyLookUp publicKeyLookUp;
 	private final PacketGroupReceiver packetGroupReceiver;
 	private final TargetPredicate targetPredicate;
@@ -79,7 +81,8 @@ public class SecurityPacketReceiver {
 	 * @param sourceId The source ID of this SolarThing instance
 	 * @param eventDatabase The event database
 	 */
-	public SecurityPacketReceiver(PublicKeyLookUp publicKeyLookUp, PacketGroupReceiver packetGroupReceiver, TargetPredicate targetPredicate, Collection<? extends Class<? extends DocumentedPacket>> packetClasses, long listenStartTime, int fragmentId, String sourceId, MillisDatabase eventDatabase) {
+	public SecurityPacketReceiver(InstantSource instantSource, PublicKeyLookUp publicKeyLookUp, PacketGroupReceiver packetGroupReceiver, TargetPredicate targetPredicate, Collection<? extends Class<? extends DocumentedPacket>> packetClasses, long listenStartTime, int fragmentId, String sourceId, MillisDatabase eventDatabase) {
+		this.instantSource = instantSource;
 		this.publicKeyLookUp = publicKeyLookUp;
 		this.packetGroupReceiver = packetGroupReceiver;
 		this.targetPredicate = targetPredicate;
@@ -119,7 +122,7 @@ public class SecurityPacketReceiver {
 		uploadSecurityEventPacket(packet);
 	}
 	private void uploadSecurityEventPacket(SecurityEventPacket packet) {
-		Instant now = Instant.now();
+		Instant now = instantSource.instant();
 		String id = "security-event-status-" + fragmentId + "-" + packet.getRequestDocumentId();
 		PacketCollection packetCollection = PacketCollections.create(
 				now,

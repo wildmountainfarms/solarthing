@@ -14,19 +14,22 @@ import me.retrodaredevil.solarthing.type.open.OpenSource;
 import org.jspecify.annotations.NullMarked;
 
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Arrays;
 
 @NullMarked
 public class RequestHeartbeatReceiver implements PacketGroupReceiver {
+	private final InstantSource instantSource;
 	private final PacketListReceiverHandler eventPacketListReceiverHandler;
 
-	public RequestHeartbeatReceiver(PacketListReceiverHandler eventPacketListReceiverHandler) {
+	public RequestHeartbeatReceiver(InstantSource instantSource, PacketListReceiverHandler eventPacketListReceiverHandler) {
+		this.instantSource = instantSource;
 		this.eventPacketListReceiverHandler = eventPacketListReceiverHandler;
 	}
 
 	@Override
 	public void receivePacketGroup(String sender, TargetPacketGroup packetGroup) {
-		Instant now = Instant.now();
+		Instant now = instantSource.instant();
 
 		for (Packet packet : packetGroup.getPackets()) {
 			if (packet instanceof RequestHeartbeatPacket requestHeartbeatPacket) {

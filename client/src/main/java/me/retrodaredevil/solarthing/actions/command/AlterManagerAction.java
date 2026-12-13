@@ -105,6 +105,7 @@ public class AlterManagerAction extends SimpleAction {
 
 
 		securityPacketReceiver = new SecurityPacketReceiver(
+				clock,
 				publicKeyLookUp,
 				this::receivePacketWithIntegrity,
 				(packetGroup, isFromPayloadWithIntegrity) -> {
@@ -334,7 +335,7 @@ public class AlterManagerAction extends SimpleAction {
 		String documentId = "scheduled-request-" + versionedPacket.getPacket().getDbId();
 		PacketCollectionCreator creator = commandManager.makeCreator(sourceId, clock.getZone(), InstanceTargetPackets.create(data.getTargetFragmentIds()), requestCommandPacket, zonedDateTime -> documentId);
 		executorService.execute(() -> {
-			Instant uploadingNow = Instant.now();
+			Instant uploadingNow = clock.instant();
 			PacketCollection packetCollection = creator.create(uploadingNow);
 			boolean shouldDeleteAlter = false;
 			try {

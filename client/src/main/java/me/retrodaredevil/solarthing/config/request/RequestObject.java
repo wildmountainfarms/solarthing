@@ -3,18 +3,13 @@ package me.retrodaredevil.solarthing.config.request;
 import me.retrodaredevil.solarthing.packets.handling.PacketListReceiver;
 import org.jspecify.annotations.NullMarked;
 
+import java.time.Clock;
+
 /**
- * Simple class to group data that is needed by {@link DataRequester}s. Note this is mutable.
+ * Simple class to group data that is needed by {@link DataRequester}s.
  */
 @NullMarked
-public class RequestObject {
-	private final PacketListReceiver eventPacketReceiver;
+public record RequestObject(PacketListReceiver eventPacketReceiver, Clock clock) {
 
-	public RequestObject(PacketListReceiver eventPacketReceiver) {
-		this.eventPacketReceiver = eventPacketReceiver;
-	}
 
-	public PacketListReceiver getEventPacketReceiver() {
-		return eventPacketReceiver;
-	}
 }

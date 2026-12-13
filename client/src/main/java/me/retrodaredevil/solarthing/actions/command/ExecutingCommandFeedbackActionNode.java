@@ -7,6 +7,7 @@ import me.retrodaredevil.action.Action;
 import me.retrodaredevil.action.Actions;
 import me.retrodaredevil.action.node.ActionNode;
 import me.retrodaredevil.action.node.environment.ActionEnvironment;
+import me.retrodaredevil.action.node.environment.ClockEnvironment;
 import me.retrodaredevil.solarthing.actions.environment.EventReceiverEnvironment;
 import me.retrodaredevil.solarthing.actions.environment.ExecutionReasonEnvironment;
 import me.retrodaredevil.solarthing.packets.Packet;
@@ -17,6 +18,7 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -42,14 +44,16 @@ public class ExecutingCommandFeedbackActionNode implements ActionNode {
 	public Action createAction(ActionEnvironment actionEnvironment) {
 		ExecutionReasonEnvironment  executionReasonEnvironment = actionEnvironment.getInjectEnvironment().get(ExecutionReasonEnvironment.class);
 		EventReceiverEnvironment eventReceiverEnvironment = actionEnvironment.getInjectEnvironment().get(EventReceiverEnvironment.class);
+		ClockEnvironment clockEnvironment = actionEnvironment.getInjectEnvironment().get(ClockEnvironment.class);
 
 		ExecutionReason executionReason = executionReasonEnvironment.getExecutionReason();
 		PacketListReceiverHandler packetListReceiverHandler = eventReceiverEnvironment.getEventPacketListReceiverHandler();
+		Clock clock = clockEnvironment.clock();
 
 		List<Packet> packets = Arrays.asList(new ImmutableExecutionFeedbackPacket(message, category, executionReason));
 		return Actions.createRunOnce(() -> {
 			LOGGER.debug("Going to upload an execution feedback packet.");
-			Instant now = Instant.now();
+			Instant now = clock.instant();
 			packetListReceiverHandler.uploadSimple(now, packets);
 		});
 	}

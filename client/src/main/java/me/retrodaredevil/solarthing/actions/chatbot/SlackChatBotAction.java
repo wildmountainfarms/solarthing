@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
@@ -33,6 +34,7 @@ import static java.util.Objects.requireNonNull;
 public class SlackChatBotAction extends SimpleAction {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SlackChatBotAction.class);
 
+	private final InstantSource instantSource;
 	private final String appToken;
 	private final Slack slack;
 	private final MessageSender messageSender;
@@ -45,8 +47,9 @@ public class SlackChatBotAction extends SimpleAction {
 	/** This set is synchronized so that in case Slack decides to run on multiple threads we still get thread safety. (I don't know if this is necessary, so this is to be safe)*/
 	private final Set<EnvelopeIdAndTimestamp> processedMessages = Collections.synchronizedSet(new HashSet<>());
 
-	public SlackChatBotAction(String appToken, MessageSender messageSender, Slack slack, ChatBotHandler handler) {
+	public SlackChatBotAction(InstantSource instantSource, String appToken, MessageSender messageSender, Slack slack, ChatBotHandler handler) {
 		super(false);
+		this.instantSource = instantSource;
 		this.appToken = requireNonNull(appToken);
 		this.messageSender = requireNonNull(messageSender);
 		this.slack = requireNonNull(slack);
@@ -107,12 +110,13 @@ public class SlackChatBotAction extends SimpleAction {
 			SocketModeResponse ack = AckResponse.builder().envelopeId(eventsApiEnvelope.getEnvelopeId()).build();
 			client.sendSocketModeResponse(ack);
 			LOGGER.debug("Got an event. envelopeId: " + eventsApiEnvelope.getEnvelopeId() + " with retry: " + eventsApiEnvelope.getRetryAttempt() + " and reason: " + eventsApiEnvelope.getRetryReason());
-			EnvelopeIdAndTimestamp id = new EnvelopeIdAndTimestamp(eventsApiEnvelope.getEnvelopeId(), Instant.now());
+			Instant now = instantSource.instant();
+			EnvelopeIdAndTimestamp id = new EnvelopeIdAndTimestamp(eventsApiEnvelope.getEnvelopeId(), now);
 			if (processedMessages.contains(id)) {
 				// Making this log message a summary message for now to confirm it works. Consider removing the summary marker in the future once this is confirmed to fix the bug.
 				LOGGER.info(SolarThingConstants.SUMMARY_MARKER, "Envelope ID: " + eventsApiEnvelope.getEnvelopeId() + " has already been processed!");
 			} else {
-				Instant removeIfBefore = Instant.now().minusSeconds(30 * 60);
+				Instant removeIfBefore = now.minusSeconds(30 * 60);
 				processedMessages.removeIf(envelopeIdAndTimestamp -> envelopeIdAndTimestamp.firstReceiveInstant.isBefore(removeIfBefore));
 				processedMessages.add(id);
 				handle(eventsApiEnvelope);
@@ -158,7 +162,7 @@ public class SlackChatBotAction extends SimpleAction {
 			if ("message".equals(message.get("type").getAsString()) && message.get("subtype") == null) {
 				String text = message.get("text").getAsString();
 				Instant timestamp = epochSecondsToInstant(message.get("ts").getAsBigDecimal());
-				if (timestamp.isBefore(Instant.now().minusSeconds(15 * 60))) {
+				if (timestamp.isBefore(instantSource.instant().minusSeconds(15 * 60))) {
 					LOGGER.debug("We got a message that was from over 15 minutes ago!");
 					// Messages that we receive now that were sent more than 15 minutes ago should be ignored to prevent spammy messages.
 					//   For instance, the handler that SolarThing uses at the time of writing will send a "Sorry! Try sending 'command' again. It took too long to process".

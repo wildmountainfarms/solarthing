@@ -21,8 +21,8 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -43,16 +43,16 @@ public class CancelCommandChatBotHandler implements ChatBotHandler {
 	private final ChatBotCommandHelper commandHelper;
 	private final SolarThingDatabase database;
 	private final String sourceId;
-	private final ZoneId zoneId;
+	private final Clock clock;
 	private final AlterPacketsProvider alterPacketsProvider;
 
 	private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
-	public CancelCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, ZoneId zoneId, AlterPacketsProvider alterPacketsProvider) {
+	public CancelCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, Clock clock, AlterPacketsProvider alterPacketsProvider) {
 		this.commandHelper = commandHelper;
 		this.database = database;
 		this.sourceId = sourceId;
-		this.zoneId = zoneId;
+		this.clock = clock;
 		this.alterPacketsProvider = alterPacketsProvider;
 	}
 
@@ -96,9 +96,9 @@ public class CancelCommandChatBotHandler implements ChatBotHandler {
 			VersionedPacket<StoredAlterPacket> target = targets.getFirst();
 			messageSender.sendMessage("Going request cancel of " + target.getPacket().getDbId());
 			CommandOpenPacket packet = new ImmutableDeleteAlterPacket(target.getPacket().getDbId(), target.getUpdateToken());
-			PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, zoneId, null, packet, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
+			PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(sourceId, clock.getZone(), null, packet, PacketCollectionIdGenerator.Defaults.UNIQUE_GENERATOR);
 			executorService.execute(() -> {
-				Instant now = Instant.now();
+				Instant now = clock.instant();
 				PacketCollection packetCollection = creator.create(now);
 				boolean success = true;
 				try {

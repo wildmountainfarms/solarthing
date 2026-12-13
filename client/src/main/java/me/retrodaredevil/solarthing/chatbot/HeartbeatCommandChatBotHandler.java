@@ -15,6 +15,7 @@ import org.jspecify.annotations.NullMarked;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -28,9 +29,11 @@ import static java.util.Objects.requireNonNull;
 @NullMarked
 public class HeartbeatCommandChatBotHandler implements ChatBotHandler {
 
+	private final InstantSource instantSource;
 	private final ResourceManager<? extends DatabaseCache> eventDatabaseCacheManager;
 
-	public HeartbeatCommandChatBotHandler(ResourceManager<? extends DatabaseCache> eventDatabaseCacheManager) {
+	public HeartbeatCommandChatBotHandler(InstantSource instantSource, ResourceManager<? extends DatabaseCache> eventDatabaseCacheManager) {
+		this.instantSource = requireNonNull(instantSource);
 		this.eventDatabaseCacheManager = requireNonNull(eventDatabaseCacheManager);
 	}
 
@@ -43,7 +46,7 @@ public class HeartbeatCommandChatBotHandler implements ChatBotHandler {
 	private void displayHeartbeats(MessageSender messageSender) {
 		Map<HeartbeatIdentifier, HeartbeatNode> map = new HashMap<>();
 		eventDatabaseCacheManager.access(eventDatabaseCache -> {
-			eventDatabaseCache.createCachedPacketsInRangeStream(TimeRange.createAfter(Instant.now().minus(Duration.ofHours(3))), false)
+			eventDatabaseCache.createCachedPacketsInRangeStream(TimeRange.createAfter(instantSource.instant().minus(Duration.ofHours(3))), false)
 					.map(PacketGroups::parseToInstancePacketGroupRequireNoDefaults) // We are accessing new packets, so they should have source ID and fragment ID
 					.forEach(instancePacketGroup -> {
 						long dateMillis = instancePacketGroup.getDateMillis();
@@ -60,7 +63,7 @@ public class HeartbeatCommandChatBotHandler implements ChatBotHandler {
 		List<Map.Entry<HeartbeatIdentifier, HeartbeatNode>> expectedHeartbeats = new ArrayList<>();
 		List<Map.Entry<HeartbeatIdentifier, HeartbeatNode>> deadHeartbeats = new ArrayList<>();
 
-		Instant now = Instant.now();
+		Instant now = instantSource.instant();
 		map.entrySet().stream()
 				.sorted(Comparator.comparingLong(entry -> entry.getValue().getDateMillis())) // iterate over oldest first
 				.forEach(entry -> {

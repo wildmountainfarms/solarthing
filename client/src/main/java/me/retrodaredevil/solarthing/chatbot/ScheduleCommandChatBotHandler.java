@@ -13,9 +13,9 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -34,16 +34,16 @@ public class ScheduleCommandChatBotHandler implements ChatBotHandler {
 	private final ChatBotCommandHelper commandHelper;
 	private final SolarThingDatabase database;
 	private final String sourceId;
-	private final ZoneId zoneId;
+	private final Clock clock;
 
 
 	private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
-	public ScheduleCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, ZoneId zoneId) {
+	public ScheduleCommandChatBotHandler(ChatBotCommandHelper commandHelper, SolarThingDatabase database, String sourceId, Clock clock) {
 		this.commandHelper = requireNonNull(commandHelper);
 		this.database = requireNonNull(database);
 		this.sourceId = requireNonNull(sourceId);
-		this.zoneId = requireNonNull(zoneId);
+		this.clock = requireNonNull(clock);
 	}
 
 	private boolean canScheduleAnyCommands(Message message) {
@@ -86,7 +86,7 @@ public class ScheduleCommandChatBotHandler implements ChatBotHandler {
 				// only support duration in future for now
 				messageSender.sendMessage("Unsupported time format: '" + time + "'");
 			} else {
-				Instant now = Instant.now();
+				Instant now = clock.instant();
 				schedule(messageSender, now, now.plus(timeInFutureToSchedule), availableCommand);
 			}
 			return true;
@@ -107,7 +107,7 @@ public class ScheduleCommandChatBotHandler implements ChatBotHandler {
 		UUID uniqueId = UUID.randomUUID();
 		PacketCollectionCreator creator = commandHelper.getCommandManager().makeCreator(
 				sourceId,
-				zoneId,
+				clock.getZone(),
 				null, // We don't have an InstanceTargetPacket because scheduling commands is not handled by a program with a fragment ID // also look at PacketGroups.parseToTargetPacketGroup() for interpretation without a TargetInstancePacket
 				new ImmutableScheduleCommandPacket(new ScheduledCommandData(
 						targetTime.toEpochMilli(),

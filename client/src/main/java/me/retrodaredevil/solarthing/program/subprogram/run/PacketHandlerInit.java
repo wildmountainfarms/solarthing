@@ -65,7 +65,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -187,8 +186,7 @@ public class PacketHandlerInit {
 		return new PacketHandlerBundle(statusPacketHandlers, eventPacketHandlers);
 	}
 
-	public static <T extends PacketHandlingOption & CommandOption & ActionsOption> Result initHandlers(InstantSource instantSource, T options, Supplier<? extends @Nullable EnvironmentUpdater> environmentUpdaterSupplier, Collection<? extends PacketHandler> additionalPacketHandlers) throws IOException {
-		Clock clock = instantSource.withZone(options.getZoneId());
+	public static <T extends PacketHandlingOption & CommandOption & ActionsOption> Result initHandlers(Clock clock, T options, Supplier<? extends @Nullable EnvironmentUpdater> environmentUpdaterSupplier, Collection<? extends PacketHandler> additionalPacketHandlers) throws IOException {
 		List<DatabaseConfig> databaseConfigs = ConfigUtil.resolveConfigs(options.getDatabaseConfigSettings());
 		PacketHandlerBundle packetHandlerBundle = PacketHandlerInit.getPacketHandlerBundle(clock, databaseConfigs, SolarThingConstants.STATUS_DATABASE, SolarThingConstants.EVENT_DATABASE, options.getSourceId(), options.getFragmentId());
 		List<PacketHandler> statusPacketHandlers = new ArrayList<>();
@@ -222,12 +220,12 @@ public class PacketHandlerInit {
 			);
 			PacketGroupReceiver mainPacketGroupReceiver = new PacketGroupReceiverMultiplexer(Arrays.asList(
 					commandReceiver,
-					new RequestHeartbeatReceiver(PacketListReceiverHandlerBundle.createEventPacketListReceiverHandler(RunMain.getSourceAndFragmentUpdater(options), clock, packetHandlerBundle))
+					new RequestHeartbeatReceiver(clock, PacketListReceiverHandlerBundle.createEventPacketListReceiverHandler(RunMain.getSourceAndFragmentUpdater(options), clock, packetHandlerBundle))
 			));
 
 			statusPacketHandlers.add((packetCollection) -> commandReceiver.getActionUpdater().update());
 
-			List<PacketHandler> commandPacketHandlers = CommandUtil.getCommandRequesterHandlerList(databaseConfigs, mainPacketGroupReceiver, options);
+			List<PacketHandler> commandPacketHandlers = CommandUtil.getCommandRequesterHandlerList(clock, databaseConfigs, mainPacketGroupReceiver, options);
 			statusPacketHandlers.add(new PacketHandlerMultiplexer(commandPacketHandlers));
 			updateCommandActions = () -> commandReceiver.getActionUpdater().update();
 		} else {

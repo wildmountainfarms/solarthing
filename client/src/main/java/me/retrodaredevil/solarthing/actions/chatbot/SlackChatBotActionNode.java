@@ -24,6 +24,7 @@ import okhttp3.OkHttpClient;
 import org.jspecify.annotations.NullMarked;
 
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -85,7 +86,8 @@ public class SlackChatBotActionNode implements ActionNode {
 		AlterPacketsProvider alterPacketsProvider = alterPacketsEnvironment.getAlterPacketsProvider();
 		SolarThingDatabase database = solarThingDatabaseEnvironment.getSolarThingDatabase();
 		String sourceId = sourceIdEnvironment.getSourceId();
-		ZoneId zoneId = clockEnvironment.clock().getZone();
+		Clock clock = clockEnvironment.clock();
+		ZoneId zoneId = clock.getZone();
 		ResourceManager<? extends DatabaseCache> eventDatabaseCacheManager = eventDatabaseCacheEnvironment.getEventDatabaseCacheManager();
 
 
@@ -97,18 +99,19 @@ public class SlackChatBotActionNode implements ActionNode {
 		ChatBotCommandHelper commandHelper = new ChatBotCommandHelper(permissionMap, packetGroupProvider, new CommandManager(keyDirectory, sender));
 
 		return new SlackChatBotAction(
+				clock,
 				appToken,
 				new SlackMessageSender(authToken, channelId, slack),
 				slack,
 				new HelpChatBotHandler(
 						new ChatBotHandlerMultiplexer(Arrays.asList(
 								new StaleMessageHandler(), // note: this isn't applied to "help" commands
-								new ScheduleCommandChatBotHandler(commandHelper, database, sourceId, zoneId),
-								new CancelCommandChatBotHandler(commandHelper, database, sourceId, zoneId, alterPacketsProvider),
-								new FlagCommandChatBotHandler(commandHelper, database, sourceId, zoneId, alterPacketsProvider),
-								new CommandChatBotHandler(commandHelper, database, sourceId, zoneId),
+								new ScheduleCommandChatBotHandler(commandHelper, database, sourceId, clock),
+								new CancelCommandChatBotHandler(commandHelper, database, sourceId, clock, alterPacketsProvider),
+								new FlagCommandChatBotHandler(commandHelper, database, sourceId, clock, alterPacketsProvider),
+								new CommandChatBotHandler(commandHelper, database, sourceId, clock),
 								new StatusChatBotHandler(packetGroupProvider, alterPacketsProvider),
-								new HeartbeatCommandChatBotHandler(eventDatabaseCacheManager),
+								new HeartbeatCommandChatBotHandler(clock, eventDatabaseCacheManager),
 								(message, messageSender) -> {
 									messageSender.sendMessage("Unknown command!");
 									return true;

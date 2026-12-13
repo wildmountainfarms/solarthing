@@ -17,10 +17,17 @@ import me.retrodaredevil.solarthing.type.alter.flag.ActivePeriod;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.time.Instant;
+import java.time.InstantSource;
 
 @NullMarked
 public class SolarThingGraphQLExtensions {
+
+	private final InstantSource instantSource;
+
+	public SolarThingGraphQLExtensions(InstantSource instantSource) {
+		this.instantSource = instantSource;
+	}
+
 	@GraphQLQuery(name = "batteryTemperatureFahrenheit")
 	public float getBatteryTemperatureFahrenheit(@GraphQLContext RoverStatusPacket roverStatusPacket){
 		return roverStatusPacket.getBatteryTemperatureCelsius() * 9 / 5.0f + 32;
@@ -74,6 +81,6 @@ public class SolarThingGraphQLExtensions {
 	}
 	@GraphQLQuery
 	public boolean isActiveNow(@GraphQLContext ActivePeriod activePeriod) {
-		return activePeriod.isActive(Instant.now());
+		return activePeriod.isActive(instantSource.instant());
 	}
 }

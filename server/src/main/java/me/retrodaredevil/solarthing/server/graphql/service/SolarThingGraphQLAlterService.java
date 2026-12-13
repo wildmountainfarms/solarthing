@@ -13,6 +13,7 @@ import me.retrodaredevil.solarthing.type.alter.packets.ScheduledCommandPacket;
 import org.jspecify.annotations.NullMarked;
 
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -24,22 +25,26 @@ import static me.retrodaredevil.solarthing.server.graphql.service.SchemaConstant
 @NullMarked
 public class SolarThingGraphQLAlterService {
 
+	private final InstantSource instantSource;
 	private final SimpleQueryHandler simpleQueryHandler;
 
-	public SolarThingGraphQLAlterService(SimpleQueryHandler simpleQueryHandler) {
+	public SolarThingGraphQLAlterService(InstantSource instantSource, SimpleQueryHandler simpleQueryHandler) {
+		this.instantSource = instantSource;
 		this.simpleQueryHandler = simpleQueryHandler;
 	}
 
 	@GraphQLQuery
 	public SolarThingAlterQuery queryAlter(@GraphQLArgument(name = "sourceId", description = DESCRIPTION_REQUIRED_SOURCE) String sourceId) {
 		var packets = simpleQueryHandler.queryAlter(sourceId);
-		return new SolarThingAlterQuery(packets);
+		return new SolarThingAlterQuery(instantSource, packets);
 	}
 
 	public static class SolarThingAlterQuery {
+		private final InstantSource instantSource;
 		private final List<VersionedPacket<StoredAlterPacket>> packets;
 
-		public SolarThingAlterQuery(List<VersionedPacket<StoredAlterPacket>> packets) {
+		public SolarThingAlterQuery(InstantSource instantSource, List<VersionedPacket<StoredAlterPacket>> packets) {
+			this.instantSource = instantSource;
 			this.packets = packets;
 		}
 		private Stream<StoredAlterPacket> storedAlterPacketStream() {
@@ -62,7 +67,7 @@ public class SolarThingGraphQLAlterService {
 
 		@GraphQLQuery
 		public List<String> activeFlagStrings() {
-			Instant now = Instant.now();
+			Instant now = instantSource.instant();
 			return FlagUtil.filterActivePackets(now, FlagUtil.mapToFlagPackets(storedAlterPacketStream()))
 					.map(flagPacket -> flagPacket.getFlagData().getFlagName())
 					.collect(Collectors.toList());
@@ -70,7 +75,7 @@ public class SolarThingGraphQLAlterService {
 		@GraphQLQuery
 		public List<FlagPacket> flags(@GraphQLArgument(name = "mustBeActive", defaultValue = "true") boolean mustBeActive) {
 			if (mustBeActive) {
-				Instant now = Instant.now();
+				Instant now = instantSource.instant();
 				return FlagUtil.filterActivePackets(now, FlagUtil.mapToFlagPackets(storedAlterPacketStream()))
 						.collect(Collectors.toList());
 			}

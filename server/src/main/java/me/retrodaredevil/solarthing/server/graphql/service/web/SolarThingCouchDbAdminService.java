@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,9 +42,11 @@ import static java.util.Objects.requireNonNull;
 @NullMarked
 public class SolarThingCouchDbAdminService {
 
+	private final InstantSource instantSource;
 	private final @Nullable CouchDbDatabaseProvider couchDbDatabaseProvider;
 
-	public SolarThingCouchDbAdminService(@Nullable CouchDbDatabaseProvider couchDbDatabaseProvider) {
+	public SolarThingCouchDbAdminService(InstantSource instantSource, @Nullable CouchDbDatabaseProvider couchDbDatabaseProvider) {
+		this.instantSource = instantSource;
 		this.couchDbDatabaseProvider = couchDbDatabaseProvider;
 	}
 
@@ -91,7 +94,7 @@ public class SolarThingCouchDbAdminService {
 	@GraphQLQuery
 	public List<SimpleNode<AuthNewSenderPacket>> authRequests() {
 		requireCouchDbDatabaseProvider();
-		Instant startTime = Instant.now().minus(Duration.ofHours(4));
+		Instant startTime = instantSource.instant().minus(Duration.ofHours(4));
 		final List<StoredPacketGroup> rawPackets;
 		try {
 			rawPackets = couchDbDatabaseProvider.getDatabase(null).getOpenDatabase().query(new MillisQueryBuilder().startKey(startTime.toEpochMilli()).build());
