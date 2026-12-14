@@ -79,42 +79,48 @@ public class FXChargingStateHandler {
 				atFloatSetpoint = true;
 			}
 		}
-		if(operationalMode == OperationalMode.CHARGE){
-			atEqualizeSetpoint = false;
-			if(batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getAbsorbVoltage()){
-				atAbsorbSetpoint = true;
+		switch (operationalMode) {
+			case CHARGE -> {
+				atEqualizeSetpoint = false;
+				if (batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getAbsorbVoltage()) {
+					atAbsorbSetpoint = true;
+				}
 			}
-		} else if(operationalMode == OperationalMode.EQ){
-			atAbsorbSetpoint = false;
-			if(batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getEqualizeVoltage()){
-				atEqualizeSetpoint = true;
+			case EQ -> {
+				atAbsorbSetpoint = false;
+				if (batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getEqualizeVoltage()) {
+					atEqualizeSetpoint = true;
+				}
 			}
-		} else if(operationalMode == OperationalMode.SILENT){
-			absorbTimer.resetTimer();
-			equalizeTimer.resetTimer();
-			atAbsorbSetpoint = false;
-			atEqualizeSetpoint = false;
-			atFloatSetpoint = false;
-		} else if(operationalMode == OperationalMode.FLOAT){
-			absorbTimer.resetTimer();
-			equalizeTimer.resetTimer();
-			atAbsorbSetpoint = false;
-			atEqualizeSetpoint = false;
-			if(previousOperationalMode == OperationalMode.SILENT){ // there's never an instance where a transition from silent to float should have the float timer counted down any amount
-				floatTimer.resetTimer();
-			}
-			if(batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getFloatVoltage()){
-				atFloatSetpoint = true;
-			}
-		} else { // not charging
-			atAbsorbSetpoint = false;
-			atEqualizeSetpoint = false;
-			atFloatSetpoint = false;
-			if(rebulkVoltage == null){
-				// older FXs do not support continuing cycle through AC loss // TODO this is false and I'm not sure the best thing to do here
+			case SILENT -> {
 				absorbTimer.resetTimer();
-				floatTimer.resetTimer();
 				equalizeTimer.resetTimer();
+				atAbsorbSetpoint = false;
+				atEqualizeSetpoint = false;
+				atFloatSetpoint = false;
+			}
+			case FLOAT -> {
+				absorbTimer.resetTimer();
+				equalizeTimer.resetTimer();
+				atAbsorbSetpoint = false;
+				atEqualizeSetpoint = false;
+				if (previousOperationalMode == OperationalMode.SILENT) { // there's never an instance where a transition from silent to float should have the float timer counted down any amount
+					floatTimer.resetTimer();
+				}
+				if (batteryVoltage + ROUNDING_ERROR + stepSize >= fxChargingSettings.getFloatVoltage()) {
+					atFloatSetpoint = true;
+				}
+			}
+			default -> {
+				atAbsorbSetpoint = false;
+				atEqualizeSetpoint = false;
+				atFloatSetpoint = false;
+				if (rebulkVoltage == null) {
+					// older FXs do not support continuing cycle through AC loss // TODO this is false and I'm not sure the best thing to do here
+					absorbTimer.resetTimer();
+					floatTimer.resetTimer();
+					equalizeTimer.resetTimer();
+				}
 			}
 		}
 		if(atAbsorbSetpoint){
@@ -131,23 +137,29 @@ public class FXChargingStateHandler {
 		OperationalMode operationalMode = this.previousOperationalMode;
 		if(operationalMode == null){
 			return null;
-		} else if(operationalMode == OperationalMode.CHARGE){
-			if(atAbsorbSetpoint){
-				return FXChargingMode.ABSORB;
+		}
+		switch (operationalMode) {
+			case CHARGE -> {
+				if (atAbsorbSetpoint) {
+					return FXChargingMode.ABSORB;
+				}
+				return FXChargingMode.BULK_TO_ABSORB;
 			}
-			return FXChargingMode.BULK_TO_ABSORB;
-		} else if(operationalMode == OperationalMode.EQ){
-			if(atEqualizeSetpoint){
-				return FXChargingMode.EQ;
+			case EQ -> {
+				if (atEqualizeSetpoint) {
+					return FXChargingMode.EQ;
+				}
+				return FXChargingMode.BULK_TO_EQ;
 			}
-			return FXChargingMode.BULK_TO_EQ;
-		} else if(operationalMode == OperationalMode.FLOAT){
-			if(atFloatSetpoint){
-				return FXChargingMode.FLOAT;
+			case FLOAT -> {
+				if (atFloatSetpoint) {
+					return FXChargingMode.FLOAT;
+				}
+				return FXChargingMode.REFLOAT;
 			}
-			return FXChargingMode.REFLOAT;
-		} else if(operationalMode == OperationalMode.SILENT){
-			return FXChargingMode.SILENT;
+			case SILENT -> {
+				return FXChargingMode.SILENT;
+			}
 		}
 		return null;
 	}

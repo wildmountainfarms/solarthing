@@ -83,24 +83,24 @@ public class JsonNodeTranslator implements NodeTranslator<JsonNode> {
 	}
 
 	private JsonNode translateArgument(Argument argument) {
-		if (argument instanceof Node node) {
-			return translate(node);
-		} else if (argument instanceof ArrayArgument arrayArgument) {
-			return new ArrayNode(
+		return switch (argument) {
+			case Node node -> translate(node);
+			case ArrayArgument arrayArgument -> new ArrayNode(
 					JsonNodeFactory.instance,
 					arrayArgument.getValues().stream()
 							.map(this::translateArgument)
 							.collect(Collectors.toList())
 			);
-		} else if (argument instanceof NumberArgument numberArgument) {
-			Number value = numberArgument.getValue();
-			return new DecimalNode(value instanceof BigDecimal bd ? bd : BigDecimal.valueOf(value.doubleValue()));
-		} else if (argument instanceof BooleanArgument booleanArgument) {
-			return BooleanNode.valueOf(booleanArgument.getValue());
-		} else if (argument instanceof StringArgument stringArgument) {
-			String rawValue = stringArgument.getValue();
-			return StringNode.valueOf(rawValue);
-		} else throw new AssertionError("Unknown argument type: " + argument.getClass().getName());
+			case NumberArgument numberArgument -> {
+				Number value = numberArgument.getValue();
+				yield new DecimalNode(value instanceof BigDecimal bd ? bd : BigDecimal.valueOf(value.doubleValue()));
+			}
+			case BooleanArgument booleanArgument -> BooleanNode.valueOf(booleanArgument.getValue());
+			case StringArgument stringArgument -> {
+				String rawValue = stringArgument.getValue();
+				yield StringNode.valueOf(rawValue);
+			}
+		};
 	}
 
 	@Override
