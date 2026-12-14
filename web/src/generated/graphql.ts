@@ -33,8 +33,6 @@ export type Scalars = {
   LocalTime: { input: any; output: any; }
   /** A 64-bit signed integer */
   Long: { input: any; output: any; }
-  /** Built-in scalar for dynamic values */
-  ObjectScalar: { input: any; output: any; }
   /** A 16-bit signed integer */
   Short: { input: any; output: any; }
 };
@@ -203,6 +201,18 @@ export type Core = {
   temperatureFahrenheit: Scalars['Float']['output'];
 };
 
+export type CouchDbDatabaseAuthorization = {
+  __typename?: 'CouchDbDatabaseAuthorization';
+  cookie: Scalars['String']['output'];
+  expiresAt: Scalars['Long']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type CouchDbDatabaseAuthorizationInput = {
+  cookie: Scalars['String']['input'];
+  url: Scalars['String']['input'];
+};
+
 export type CpuTemperaturePacket = {
   __typename?: 'CpuTemperaturePacket';
   cores: Array<Core>;
@@ -309,18 +319,6 @@ export type DataNode_Float = {
   fragmentIdString: Scalars['String']['output'];
   identifiable: Identifiable;
   sourceId: Scalars['String']['output'];
-};
-
-export type DatabaseAuthorization = {
-  __typename?: 'DatabaseAuthorization';
-  cookie: Scalars['String']['output'];
-  expiresAt: Scalars['Long']['output'];
-  url: Scalars['String']['output'];
-};
-
-export type DatabaseAuthorizationInput = {
-  cookie: Scalars['String']['input'];
-  url: Scalars['String']['input'];
 };
 
 export enum DatabaseStatus {
@@ -781,7 +779,7 @@ export type Mutation = {
 /** Mutation root */
 export type MutationaddAuthorizedSenderArgs = {
   allowReplace?: Scalars['Boolean']['input'];
-  authorization: DatabaseAuthorizationInput;
+  authorization: CouchDbDatabaseAuthorizationInput;
   publicKey: Scalars['String']['input'];
   sender: Scalars['String']['input'];
 };
@@ -789,7 +787,7 @@ export type MutationaddAuthorizedSenderArgs = {
 
 /** Mutation root */
 export type MutationremoveAuthorizedSenderArgs = {
-  authorization: DatabaseAuthorizationInput;
+  authorization: CouchDbDatabaseAuthorizationInput;
   sender: Scalars['String']['input'];
 };
 
@@ -1100,8 +1098,6 @@ export type PacketNode_TracerStatusPacket = {
 
 export type PermissionObject = {
   __typename?: 'PermissionObject';
-  /** @deprecated Deprecated */
-  fragments?: Maybe<Scalars['ObjectScalar']['output']>;
   publicKey: Scalars['String']['output'];
 };
 
@@ -1133,7 +1129,7 @@ export type Query = {
   __typename?: 'Query';
   authRequests: Array<SimpleNode_AuthNewSenderPacket>;
   authorizedSenders: Array<AuthorizedSender>;
-  databaseAuthorize: DatabaseAuthorization;
+  databaseAuthorize: CouchDbDatabaseAuthorization;
   queryAlter: SolarThingAlterQuery;
   queryBatteryEstimate: SolarThingBatteryEstimate;
   queryBatteryRecord: SolarThingBatteryRecordQuery;
@@ -1309,7 +1305,7 @@ export type QueryqueryStatusLastNowArgs = {
 
 /** Query root */
 export type QueryusernameArgs = {
-  authorization?: InputMaybe<DatabaseAuthorizationInput>;
+  authorization?: InputMaybe<CouchDbDatabaseAuthorizationInput>;
 };
 
 export enum RoverBatteryType {
@@ -2044,10 +2040,10 @@ export type LoginQueryVariables = Exact<{
 }>;
 
 
-export type LoginQuery = { __typename?: 'Query', databaseAuthorize: { __typename?: 'DatabaseAuthorization', cookie: string, url: string, expiresAt: any } };
+export type LoginQuery = { __typename?: 'Query', databaseAuthorize: { __typename?: 'CouchDbDatabaseAuthorization', cookie: string, url: string, expiresAt: any } };
 
 export type LoginInfoQueryVariables = Exact<{
-  authorization?: InputMaybe<DatabaseAuthorizationInput>;
+  authorization?: InputMaybe<CouchDbDatabaseAuthorizationInput>;
 }>;
 
 
@@ -2056,7 +2052,7 @@ export type LoginInfoQuery = { __typename?: 'Query', username?: string | null };
 export type AddAuthorizedSenderMutationVariables = Exact<{
   sender: Scalars['String']['input'];
   publicKey: Scalars['String']['input'];
-  authorization: DatabaseAuthorizationInput;
+  authorization: CouchDbDatabaseAuthorizationInput;
 }>;
 
 
@@ -2064,7 +2060,7 @@ export type AddAuthorizedSenderMutation = { __typename?: 'Mutation', addAuthoriz
 
 export type DeleteAuthorizedSenderMutationVariables = Exact<{
   sender: Scalars['String']['input'];
-  authorization: DatabaseAuthorizationInput;
+  authorization: CouchDbDatabaseAuthorizationInput;
 }>;
 
 
@@ -2216,7 +2212,7 @@ export const useLoginQuery = <
       options
     );
 export const LoginInfoDocument = `
-    query LoginInfo($authorization: DatabaseAuthorizationInput) {
+    query LoginInfo($authorization: CouchDbDatabaseAuthorizationInput) {
   username(authorization: $authorization)
 }
     `;
@@ -2235,7 +2231,7 @@ export const useLoginInfoQuery = <
       options
     );
 export const AddAuthorizedSenderDocument = `
-    mutation AddAuthorizedSender($sender: String!, $publicKey: String!, $authorization: DatabaseAuthorizationInput!) {
+    mutation AddAuthorizedSender($sender: String!, $publicKey: String!, $authorization: CouchDbDatabaseAuthorizationInput!) {
   addAuthorizedSender(
     sender: $sender
     publicKey: $publicKey
@@ -2257,7 +2253,7 @@ export const useAddAuthorizedSenderMutation = <
       options
     );
 export const DeleteAuthorizedSenderDocument = `
-    mutation DeleteAuthorizedSender($sender: String!, $authorization: DatabaseAuthorizationInput!) {
+    mutation DeleteAuthorizedSender($sender: String!, $authorization: CouchDbDatabaseAuthorizationInput!) {
   removeAuthorizedSender(sender: $sender, authorization: $authorization)
 }
     `;

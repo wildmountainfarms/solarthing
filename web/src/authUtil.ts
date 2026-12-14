@@ -1,6 +1,6 @@
 import {Dispatch} from "react";
 import {useCookies} from "react-cookie";
-import {DatabaseAuthorizationInput} from "./generated/graphql";
+import {CouchDbDatabaseAuthorizationInput} from "./generated/graphql";
 
 export interface DatabaseAuth {
   cookie: string;
@@ -9,7 +9,7 @@ export interface DatabaseAuth {
 
 }
 
-export function toDatabaseAuthorizationInput(databaseAuth: DatabaseAuth): DatabaseAuthorizationInput {
+export function toDatabaseAuthorizationInput(databaseAuth: DatabaseAuth): CouchDbDatabaseAuthorizationInput {
   return { cookie: databaseAuth.cookie, url: databaseAuth.url };
 }
 

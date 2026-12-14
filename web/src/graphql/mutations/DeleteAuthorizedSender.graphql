@@ -1,4 +1,4 @@
-mutation DeleteAuthorizedSender($sender: String!, $authorization: DatabaseAuthorizationInput!) {
+mutation DeleteAuthorizedSender($sender: String!, $authorization: CouchDbDatabaseAuthorizationInput!) {
   removeAuthorizedSender(sender: $sender, authorization: $authorization)
 }
 
