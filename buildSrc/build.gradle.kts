@@ -5,7 +5,9 @@ plugins {
 }
 
 repositories {
-	// Use the plugin portal to apply community plugins in convention plugins.
+	// Resolve dependencies through the CI mirror before the Plugin Portal can redirect them to Central.
+	// https://github.com/wildmountainfarms/solarthing/issues/274
+	mavenCentral()
 	gradlePluginPortal()
 }
 

@@ -58,6 +58,8 @@ jobs:
         distribution: 'temurin'
         java-version: 25
     - if: matrix.language == 'java'
+      uses: ./.github/actions/setup-gradle-mirror
+    - if: matrix.language == 'java'
       uses: actions/setup-node@v3
       with:
         node-version: 16

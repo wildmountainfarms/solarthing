@@ -1,0 +1,13 @@
+name: Set up Gradle with a Maven Central mirror
+description: Cache Gradle dependencies and use Google's Maven Central mirror in CI.
+
+runs:
+  using: composite
+  steps:
+    - uses: gradle/actions/setup-gradle@v6
+    - name: Configure Maven Central mirror
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.m2"
+        cp "$GITHUB_WORKSPACE/.github/maven-settings.xml" "$HOME/.m2/settings.xml"
+        echo "GRADLE_OPTS=${GRADLE_OPTS:-} -Dorg.gradle.mirror.maven.settings=true" >> "$GITHUB_ENV"

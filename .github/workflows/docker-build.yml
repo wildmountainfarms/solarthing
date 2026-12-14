@@ -41,6 +41,7 @@ jobs:
           # https://github.com/marketplace/actions/setup-java-jdk#supported-distributions
           distribution: 'temurin'
           java-version: 25
+      - uses: ./.github/actions/setup-gradle-mirror
       - if: matrix.data.image-name == 'solarthing-server'
         uses: actions/setup-node@v3
         with:
